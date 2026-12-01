@@ -113,27 +113,27 @@ export default function Simulation() {
   const sacsTotaux = sacsAlimDemarrage + sacsAlimCroissance + sacsAlimFinition;
 
   const chartData = [
-    { name: "Poussins", value: coutPoussins, color: "#f59e0b" },
-    { name: "Alim. Démarrage", value: coutAlimDemarrage, color: "#34d399" },
-    { name: "Alim. Croissance", value: coutAlimCroissance, color: "#10b981" },
-    { name: "Alim. Finition", value: coutAlimFinition, color: "#059669" },
-    { name: "Prophylaxie", value: coutVeto, color: "#6366f1" },
-    { name: "Main-d'oeuvre", value: coutMainOeuvre, color: "#ec4899" },
-    { name: "Transport", value: coutTransport, color: "#8b5cf6" },
-    { name: "Autres", value: autresDepenses, color: "#78716c" },
-    { name: "Charges fixes", value: chargesFixes, color: "#ef4444" },
+    { name: "Poussins", value: coutPoussins, color: "#8E8E93" },
+    { name: "Alim. Démarrage", value: coutAlimDemarrage, color: "#BFD9C5" },
+    { name: "Alim. Croissance", value: coutAlimCroissance, color: "#6FAE80" },
+    { name: "Alim. Finition", value: coutAlimFinition, color: "#1E7B34" },
+    { name: "Prophylaxie", value: coutVeto, color: "#AEAEB2" },
+    { name: "Main-d'oeuvre", value: coutMainOeuvre, color: "#C7C7CC" },
+    { name: "Transport", value: coutTransport, color: "#D1D1D6" },
+    { name: "Autres", value: autresDepenses, color: "#E5E5EA" },
+    { name: "Charges fixes", value: chargesFixes, color: "#636366" },
   ];
 
   const alimentPieData = [
-    { name: "Démarrage", value: coutAlimDemarrage, color: "#34d399" },
-    { name: "Croissance", value: coutAlimCroissance, color: "#10b981" },
-    { name: "Finition", value: coutAlimFinition, color: "#059669" },
+    { name: "Démarrage", value: coutAlimDemarrage, color: "#BFD9C5" },
+    { name: "Croissance", value: coutAlimCroissance, color: "#6FAE80" },
+    { name: "Finition", value: coutAlimFinition, color: "#1E7B34" },
   ];
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">Simulation de rentabilité</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Simulation de rentabilité</h1>
         <p className="text-muted-foreground mt-1">Estimez les coûts et recettes avant de lancer une bande</p>
       </div>
 
@@ -141,7 +141,7 @@ export default function Simulation() {
         <Card className="border-primary/30 bg-primary/5">
           <CardHeader className="pb-3">
             <CardTitle className="text-lg flex items-center gap-2">
-              <History className="h-5 w-5 text-primary" />
+              <History className="h-4 w-4 text-muted-foreground" />
               Moyennes historiques ({historique.nbBandes} bandes terminées)
             </CardTitle>
             <CardDescription>Valeurs pré-remplies à partir des données réelles de vos bandes passées</CardDescription>
@@ -150,34 +150,34 @@ export default function Simulation() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
               <div>
                 <span className="text-muted-foreground">Taux mortalité moyen</span>
-                <div className="font-bold text-lg">{historique.avgTauxMortalite}%</div>
+                <div className="font-semibold text-lg">{historique.avgTauxMortalite}%</div>
               </div>
               <div>
                 <span className="text-muted-foreground">Durée moyenne</span>
-                <div className="font-bold text-lg">{historique.avgDureeJours} jours</div>
+                <div className="font-semibold text-lg">{historique.avgDureeJours} jours</div>
               </div>
               <div>
                 <span className="text-muted-foreground">Aliment total / sujet</span>
-                <div className="font-bold text-lg">{historique.aliment.totalParSujet} kg</div>
+                <div className="font-semibold text-lg">{historique.aliment.totalParSujet} kg</div>
               </div>
               <div>
                 <span className="text-muted-foreground">Poids final moyen</span>
-                <div className="font-bold text-lg">{historique.avgPoidsFinalG} g</div>
+                <div className="font-semibold text-lg">{historique.avgPoidsFinalG} g</div>
               </div>
             </div>
             <div className="mt-3 grid grid-cols-3 gap-3 text-xs">
               <div className="p-2 bg-background rounded border">
-                <div className="font-medium text-green-700">Démarrage (J1-15)</div>
+                <div className="font-medium text-success">Démarrage (J1-15)</div>
                 <div>Aliment : {historique.aliment.demarrage.parSujet} kg/sujet ({historique.aliment.demarrage.pctTotal}%)</div>
                 <div>Mortalité : {historique.mortalite.demarrage}% des décès</div>
               </div>
               <div className="p-2 bg-background rounded border">
-                <div className="font-medium text-green-700">Croissance (J16-28)</div>
+                <div className="font-medium text-success">Croissance (J16-28)</div>
                 <div>Aliment : {historique.aliment.croissance.parSujet} kg/sujet ({historique.aliment.croissance.pctTotal}%)</div>
                 <div>Mortalité : {historique.mortalite.croissance}% des décès</div>
               </div>
               <div className="p-2 bg-background rounded border">
-                <div className="font-medium text-green-700">Finition (J29+)</div>
+                <div className="font-medium text-success">Finition (J29+)</div>
                 <div>Aliment : {historique.aliment.finition.parSujet} kg/sujet ({historique.aliment.finition.pctTotal}%)</div>
                 <div>Mortalité : {historique.mortalite.finition}% des décès</div>
               </div>
@@ -223,7 +223,7 @@ export default function Simulation() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <div className="text-sm font-semibold text-green-700">Démarrage (J1-15)</div>
+                <div className="text-sm font-semibold text-success">Démarrage (J1-15)</div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label htmlFor="sim-alimentDemarrageKg" className="text-xs text-muted-foreground">kg / sujet</label>
@@ -239,7 +239,7 @@ export default function Simulation() {
                 </div>
               </div>
               <div className="space-y-2">
-                <div className="text-sm font-semibold text-green-700">Croissance (J16-28)</div>
+                <div className="text-sm font-semibold text-success">Croissance (J16-28)</div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label htmlFor="sim-alimentCroissanceKg" className="text-xs text-muted-foreground">kg / sujet</label>
@@ -255,7 +255,7 @@ export default function Simulation() {
                 </div>
               </div>
               <div className="space-y-2">
-                <div className="text-sm font-semibold text-green-700">Finition (J29+)</div>
+                <div className="text-sm font-semibold text-success">Finition (J29+)</div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label htmlFor="sim-alimentFinitionKg" className="text-xs text-muted-foreground">kg / sujet</label>
@@ -355,14 +355,14 @@ export default function Simulation() {
           <div className="grid gap-4 grid-cols-2">
             <Card>
               <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground flex items-center gap-1">
-                {beneficeNet >= 0 ? <TrendingUp className="h-4 w-4 text-green-700" /> : <TrendingDown className="h-4 w-4 text-red-600" />}
+                {beneficeNet >= 0 ? <TrendingUp className="h-4 w-4 text-success" /> : <TrendingDown className="h-4 w-4 text-destructive" />}
                 Bénéfice net estimé
               </CardTitle></CardHeader>
-              <CardContent><div className={`text-2xl font-bold ${beneficeNet >= 0 ? 'text-green-700' : 'text-red-600'}`}>{formatFCFA(beneficeNet)}</div></CardContent>
+              <CardContent><div className={`text-2xl font-semibold ${beneficeNet >= 0 ? 'text-success' : 'text-destructive'}`}>{formatFCFA(beneficeNet)}</div></CardContent>
             </Card>
             <Card>
               <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">Marge</CardTitle></CardHeader>
-              <CardContent><div className={`text-2xl font-bold ${marge >= 0 ? 'text-green-700' : 'text-red-600'}`}>{marge.toFixed(1)}%</div></CardContent>
+              <CardContent><div className={`text-2xl font-semibold ${marge >= 0 ? 'text-success' : 'text-destructive'}`}>{marge.toFixed(1)}%</div></CardContent>
             </Card>
           </div>
 
@@ -371,15 +371,15 @@ export default function Simulation() {
             <CardContent className="space-y-2">
               <div className="flex justify-between py-1 border-b"><span className="text-muted-foreground">Sujets au départ</span><span className="font-medium">{nbSujets}</span></div>
               <div className="flex justify-between py-1 border-b"><span className="text-muted-foreground">Sujets vendus (estimés)</span><span className="font-medium">{sujetsVendus}</span></div>
-              <div className="flex justify-between py-1 border-b"><span className="text-muted-foreground">Coût poussins</span><span className="font-medium text-red-600">{formatFCFA(coutPoussins)}</span></div>
-              <div className="flex justify-between py-1 border-b"><span className="text-muted-foreground">Coût aliments total</span><span className="font-medium text-red-600">{formatFCFA(coutAlimTotal)}</span></div>
+              <div className="flex justify-between py-1 border-b"><span className="text-muted-foreground">Coût poussins</span><span className="font-medium text-destructive">{formatFCFA(coutPoussins)}</span></div>
+              <div className="flex justify-between py-1 border-b"><span className="text-muted-foreground">Coût aliments total</span><span className="font-medium text-destructive">{formatFCFA(coutAlimTotal)}</span></div>
               <div className="flex justify-between py-1 border-b pl-4 text-xs"><span className="text-muted-foreground">Démarrage</span><span>{formatFCFA(coutAlimDemarrage)}</span></div>
               <div className="flex justify-between py-1 border-b pl-4 text-xs"><span className="text-muted-foreground">Croissance</span><span>{formatFCFA(coutAlimCroissance)}</span></div>
               <div className="flex justify-between py-1 border-b pl-4 text-xs"><span className="text-muted-foreground">Finition</span><span>{formatFCFA(coutAlimFinition)}</span></div>
-              <div className="flex justify-between py-1 border-b"><span className="text-muted-foreground">Coût prophylaxie</span><span className="font-medium text-red-600">{formatFCFA(coutVeto)}</span></div>
-              <div className="flex justify-between py-1 border-b"><span className="text-muted-foreground">Charges fixes</span><span className="font-medium text-red-600">{formatFCFA(chargesFixes)}</span></div>
-              <div className="flex justify-between py-1 border-b"><span className="text-muted-foreground font-semibold">Coût total</span><span className="font-bold text-red-600">{formatFCFA(totalCouts)}</span></div>
-              <div className="flex justify-between py-1 border-b"><span className="text-muted-foreground">Recettes totales</span><span className="font-medium text-green-700">{formatFCFA(totalRecettes)}</span></div>
+              <div className="flex justify-between py-1 border-b"><span className="text-muted-foreground">Coût prophylaxie</span><span className="font-medium text-destructive">{formatFCFA(coutVeto)}</span></div>
+              <div className="flex justify-between py-1 border-b"><span className="text-muted-foreground">Charges fixes</span><span className="font-medium text-destructive">{formatFCFA(chargesFixes)}</span></div>
+              <div className="flex justify-between py-1 border-b"><span className="text-muted-foreground font-semibold">Coût total</span><span className="font-semibold text-destructive">{formatFCFA(totalCouts)}</span></div>
+              <div className="flex justify-between py-1 border-b"><span className="text-muted-foreground">Recettes totales</span><span className="font-medium text-success">{formatFCFA(totalRecettes)}</span></div>
               <div className="flex justify-between py-1 border-b"><span className="text-muted-foreground">Coût par sujet</span><span className="font-medium">{formatFCFA(coutParSujet)}</span></div>
               <div className="flex justify-between py-1 border-b"><span className="text-muted-foreground">Coût par sujet vendu</span><span className="font-medium">{formatFCFA(coutParSujetVendu)}</span></div>
             </CardContent>
@@ -390,14 +390,14 @@ export default function Simulation() {
             <CardContent className="space-y-2">
               <div className="flex justify-between py-1 border-b">
                 <span className="text-muted-foreground">Poulets minimum à vendre</span>
-                <span className="font-bold">{seuilRentabilite} poulets</span>
+                <span className="font-semibold">{seuilRentabilite} poulets</span>
               </div>
               <div className="flex justify-between py-1">
                 <span className="text-muted-foreground">Prix minimum de vente</span>
-                <span className="font-bold">{formatFCFA(prixMinVente)} / poulet</span>
+                <span className="font-semibold">{formatFCFA(prixMinVente)} / poulet</span>
               </div>
               {seuilRentabilite > sujetsVendus && (
-                <div className="flex items-center gap-2 mt-2 p-2 bg-red-50 rounded text-red-700 text-sm dark:bg-red-900/20">
+                <div className="flex items-center gap-2 mt-2 p-2 bg-destructive/10 rounded text-destructive text-sm dark:bg-destructive/15">
                   <AlertTriangle className="h-4 w-4" /> Le seuil de rentabilité dépasse le nombre de sujets vendus estimés
                 </div>
               )}

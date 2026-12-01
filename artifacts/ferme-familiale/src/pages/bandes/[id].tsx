@@ -66,7 +66,8 @@ import { confirmAction } from "@/lib/confirm-dialog";
 import { useSortable } from "@/lib/use-sortable";
 import { usePaged } from "@/lib/use-paged";
 import { DataPagination } from "@/components/data-pagination";
-import { Plus, Pencil, Trash2, ArrowLeft, Receipt, ShoppingCart, Info, CheckSquare, Skull, Scale, Wheat, Syringe, Check, Download, Droplets, Pill, BookOpen, ChevronDown, ChevronRight, Search, CheckCircle2, Lock, RotateCcw, FileText, Menu } from "lucide-react";
+import { Plus, Pencil, Trash2, ArrowLeft, Receipt, ShoppingCart, Info, CheckSquare, Skull, Scale, Wheat, Syringe, Check, Download, Droplets, Pill, BookOpen, ChevronDown, ChevronRight, Search, CheckCircle2, Lock, RotateCcw, FileText, Menu, ClipboardList } from "lucide-react";
+import { SERIES, VERT, LATERITE, NEUTRE } from "@/lib/palette";
 import { Link } from "wouter";
 import { BandeDetail } from "@workspace/api-client-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, BarChart, Bar, PieChart, Pie, Cell, ComposedChart, Area } from "recharts";
@@ -100,10 +101,10 @@ import { GroupToggle } from "@/components/group-toggle";
 import { useOngletUrl } from "@/lib/onglet-url";
 
 const DEFAULT_PHASES: PhaseConfig[] = [
-  { nom: "Demarrage", label: "Démarrage", min: 1, max: 15, color: "#3b82f6" },
-  { nom: "Croissance", label: "Croissance", min: 16, max: 28, color: "#22c55e" },
-  { nom: "Finition", label: "Finition", min: 29, max: 45, color: "#f59e0b" },
-  { nom: "Reforme", label: "Réformé", min: 46, max: 999, color: "#8b5cf6" },
+  { nom: "Demarrage", label: "Démarrage", min: 1, max: 15, color: "#BFD9C5" },
+  { nom: "Croissance", label: "Croissance", min: 16, max: 28, color: "#6FAE80" },
+  { nom: "Finition", label: "Finition", min: 29, max: 45, color: "#1E7B34" },
+  { nom: "Reforme", label: "Réformé", min: 46, max: 999, color: "#9E4A1A" },
 ];
 
 function getPhaseFromArr(phases: PhaseConfig[], ageJours: number) {
@@ -168,13 +169,13 @@ function SyncStockBanner() {
   if (enabled === null) return null;
   if (enabled) {
     return (
-      <div className="border border-green-200 bg-green-50 text-green-800 text-sm px-3 py-2 rounded-md" data-testid="sync-banner-on">
-        ✓ Synchronisation stock activée — chaque saisie de consommation décrémente automatiquement votre stock d'aliment.
+      <div className="border border-success/25 bg-success/10 text-success text-sm px-3 py-2 rounded-md" data-testid="sync-banner-on">
+        Synchronisation du stock active : chaque consommation saisie est déduite du stock d'aliment
       </div>
     );
   }
   return (
-    <div className="border border-amber-200 bg-amber-50 text-amber-800 text-sm px-3 py-2 rounded-md flex items-center gap-2 flex-wrap" data-testid="sync-banner-off">
+    <div className="border border-warning/25 bg-warning/10 text-warning text-sm px-3 py-2 rounded-md flex items-center gap-2 flex-wrap" data-testid="sync-banner-off">
       <span>ℹ️ Synchronisation stock désactivée — pensez à mettre à jour votre stock manuellement.</span>
       <Link href="/parametres" className="underline font-medium">Activer dans Paramètres →</Link>
     </div>
@@ -218,17 +219,17 @@ const PROD_CAT_LABELS: Record<string, string> = {
 };
 const PROD_CAT_ORDER = ["poussins", "aliments", "concentre", "prophylaxie", "carburant", "salaires", "transport", "main_oeuvre", "energie", "equipement", "nettoyage", "autre"];
 const PROD_CAT_COLORS: Record<string, string> = {
-  poussins: "bg-yellow-100 text-yellow-800 border-yellow-200",
-  aliments: "bg-green-100 text-green-800 border-green-200",
-  concentre: "bg-lime-100 text-lime-800 border-lime-200",
-  prophylaxie: "bg-blue-100 text-blue-800 border-blue-200",
-  medicaments: "bg-blue-100 text-blue-800 border-blue-200",
-  veterinaire: "bg-blue-100 text-blue-800 border-blue-200",
-  carburant: "bg-red-100 text-red-800 border-red-200",
-  salaires: "bg-purple-100 text-purple-800 border-purple-200",
-  transport: "bg-orange-100 text-orange-800 border-orange-200",
-  main_oeuvre: "bg-indigo-100 text-indigo-800 border-indigo-200",
-  autre: "bg-gray-100 text-gray-800 border-gray-200",
+  poussins: "bg-muted text-foreground border-border",
+  aliments: "bg-muted text-foreground border-border",
+  concentre: "bg-muted text-foreground border-border",
+  prophylaxie: "bg-muted text-foreground border-border",
+  medicaments: "bg-muted text-foreground border-border",
+  veterinaire: "bg-muted text-foreground border-border",
+  carburant: "bg-muted text-foreground border-border",
+  salaires: "bg-muted text-foreground border-border",
+  transport: "bg-muted text-foreground border-border",
+  main_oeuvre: "bg-muted text-foreground border-border",
+  autre: "bg-muted text-foreground border-border",
 };
 
 export type ChargeFixeLigne = { id: string; designation: string; montant: number };
@@ -311,7 +312,7 @@ function DepensesGroupedTable({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <input
             className="w-full pl-9 pr-3 py-1.5 text-sm border rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-primary"
-            placeholder="Rechercher une désignation ou une date..."
+            placeholder="Rechercher une désignation ou une date…"
             aria-label="Rechercher une dépense par désignation ou par date"
             value={search}
             onChange={e => setSearch(e.target.value)}
@@ -420,7 +421,7 @@ function DepensesGroupedTable({
                     </TableCell>
                     <TableCell colSpan={3} className="font-semibold">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded border text-xs font-medium bg-slate-100 text-slate-700 border-slate-200">Charges fixes</span>
+                        <span className="inline-flex items-center px-2 py-0.5 rounded border text-xs font-medium bg-muted text-muted-foreground border-border">Charges fixes</span>
                         <span className="text-muted-foreground text-sm font-normal">
                           ({chargesFixesFiltrees.length} {chargesFixesFiltrees.length > 1 ? "lignes" : "ligne"})
                         </span>
@@ -468,10 +469,10 @@ function DepensesGroupedTable({
                 </TableRow>
               )}
               <TableRow className="bg-primary/5">
-                <TableCell colSpan={5} className="font-bold">
+                <TableCell colSpan={5} className="font-semibold">
                   {chargesFixesFiltrees.length > 0 ? "COÛT TOTAL" : "Total Dépenses"}
                 </TableCell>
-                <TableCell className="text-right font-bold text-primary">{formatFCFA(filteredTotal + chargesFixesTotal)}</TableCell>
+                <TableCell className="text-right font-semibold text-primary">{formatFCFA(filteredTotal + chargesFixesTotal)}</TableCell>
                 {!isReadOnly && <TableCell></TableCell>}
               </TableRow>
             </TableFooter>
@@ -535,7 +536,7 @@ function VentesGroupedTable({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <input
             className="w-full pl-9 pr-3 py-1.5 text-sm border rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-primary"
-            placeholder="Rechercher par date..."
+            placeholder="Rechercher par date…"
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
@@ -581,7 +582,7 @@ function VentesGroupedTable({
                       </TableCell>
                       <TableCell colSpan={2} className="font-semibold">
                         <div className="flex items-center gap-2">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded border text-xs font-medium bg-emerald-100 text-emerald-800 border-emerald-200 capitalize">{dateLabel}</span>
+                          <span className="inline-flex items-center px-2 py-0.5 rounded border text-xs font-medium bg-success/10 text-success border-success/25 capitalize">{dateLabel}</span>
                           <span className="text-muted-foreground text-sm font-normal">
                             ({dayItems.length} {dayItems.length > 1 ? "transactions" : "transaction"} — {totalQty} sujets)
                           </span>
@@ -623,8 +624,8 @@ function VentesGroupedTable({
           {filtered.length > 0 && (
             <TableFooter>
               <TableRow className="bg-primary/5">
-                <TableCell colSpan={3} className="font-bold">Total Recettes</TableCell>
-                <TableCell className="text-right font-bold text-primary">{formatFCFA(filteredTotal)}</TableCell>
+                <TableCell colSpan={3} className="font-semibold">Total Recettes</TableCell>
+                <TableCell className="text-right font-semibold text-primary">{formatFCFA(filteredTotal)}</TableCell>
                 {!isReadOnly && <TableCell></TableCell>}
               </TableRow>
             </TableFooter>
@@ -877,7 +878,7 @@ function BandeChargesFixesPanel({ bandeId, isReadOnly, chargesFixes, detail }: {
                   value={selectedActifId}
                   onChange={e => setSelectedActifId(e.target.value)}
                 >
-                  <option value="">Choisir un actif...</option>
+                  <option value="">Choisir un actif…</option>
                   {actifsDispo.map((a: any) => (
                     <option key={a.id} value={String(a.id)}>{a.nom} ({typeLabel[a.type] || a.type}) — {formatFCFA(a.valeur)}</option>
                   ))}
@@ -967,7 +968,7 @@ function BandeChargesFixesPanel({ bandeId, isReadOnly, chargesFixes, detail }: {
                     </div>
                   </div>
                   {!isReadOnly && (
-                    <Button variant="ghost" size="icon" aria-label={`Retirer ${a.actif.nom} de la bande`} className="h-7 w-7 text-red-500 shrink-0" onClick={() => removeAllocation.mutate(a.id)}>
+                    <Button variant="ghost" size="icon" aria-label={`Retirer ${a.actif.nom} de la bande`} className="h-7 w-7 text-destructive shrink-0" onClick={() => removeAllocation.mutate(a.id)}>
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
                   )}
@@ -1007,7 +1008,7 @@ function BandeChargesFixesPanel({ bandeId, isReadOnly, chargesFixes, detail }: {
             <span className="text-muted-foreground">Charges supplémentaires</span>
             <span className="font-medium">{formatFCFA(totalChargesCustom)}</span>
           </div>
-          <div className="flex justify-between items-center pt-2 font-bold text-base">
+          <div className="flex justify-between items-center pt-2 font-semibold text-base">
             <span>TOTAL CHARGES FIXES</span>
             <span className="text-destructive">{formatFCFA(chargesFixesTotalServer)}</span>
           </div>
@@ -1199,7 +1200,7 @@ function ChargesFixesCustomCard({ bandeId, isReadOnly }: { bandeId: number; isRe
                         <Button variant="ghost" size="icon" aria-label={`Modifier ${c.designation}`} className="h-7 w-7" onClick={() => openEdit(c)}>
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
-                        <Button variant="ghost" size="icon" aria-label={`Supprimer ${c.designation}`} className="h-7 w-7 text-red-500" onClick={() => remove(c)}>
+                        <Button variant="ghost" size="icon" aria-label={`Supprimer ${c.designation}`} className="h-7 w-7 text-destructive" onClick={() => remove(c)}>
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
                       </div>
@@ -1211,7 +1212,7 @@ function ChargesFixesCustomCard({ bandeId, isReadOnly }: { bandeId: number; isRe
             <TableFooter>
               <TableRow>
                 <TableCell colSpan={2} className="font-semibold">Total</TableCell>
-                <TableCell className="text-right font-bold">{formatFCFA(total)}</TableCell>
+                <TableCell className="text-right font-semibold">{formatFCFA(total)}</TableCell>
                 {!isReadOnly && <TableCell />}
               </TableRow>
             </TableFooter>
@@ -1226,7 +1227,7 @@ function ChargesFixesCustomCard({ bandeId, isReadOnly }: { bandeId: number; isRe
             <div className="space-y-4">
               <div>
                 <label htmlFor="charge-designation" className="text-sm font-medium mb-1 block">
-                  Désignation<span className="text-red-600 ml-1">*</span>
+                  Désignation<span className="text-destructive ml-1">*</span>
                 </label>
                 <DesignationCombobox id="charge-designation"
                   value={designation}
@@ -1237,7 +1238,7 @@ function ChargesFixesCustomCard({ bandeId, isReadOnly }: { bandeId: number; isRe
               </div>
               <div>
                 <label htmlFor="charge-montant" className="text-sm font-medium mb-1 block">
-                  Montant (FCFA)<span className="text-red-600 ml-1">*</span>
+                  Montant (FCFA)<span className="text-destructive ml-1">*</span>
                 </label>
                 <Input id="charge-montant" type="number" min={1} placeholder="Ex: 45000" value={montant} onChange={e => setMontant(e.target.value)} />
               </div>
@@ -1327,17 +1328,17 @@ function ClotureBandeDialog({ detail, isReopen }: { detail: any; isReopen?: bool
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="default" size="sm" className="gap-2"><CheckCircle2 className="h-4 w-4" />Terminer la bande</Button>
+        <Button variant="outline" size="sm" className="gap-2"><CheckCircle2 className="h-4 w-4" />Terminer la bande</Button>
       </DialogTrigger>
       <DialogContent className="max-w-lg">
         <DialogHeader><DialogTitle>Clôturer la bande {detail.nom}</DialogTitle></DialogHeader>
         <div className="space-y-3">
           {detail.sujetsRestants !== 0 && (
-            <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-900">
+            <div className="p-3 rounded-lg bg-warning/10 border border-warning/25 text-sm text-warning">
               <Lock className="h-4 w-4 inline mr-1" />
               {detail.sujetsRestants > 0 ? (
                 <>
-                  <strong>⚠️ {detail.sujetsRestants} sujet{detail.sujetsRestants > 1 ? "s" : ""} non comptabilisé{detail.sujetsRestants > 1 ? "s" : ""}</strong>
+                  <strong>{detail.sujetsRestants} sujet{detail.sujetsRestants > 1 ? "s" : ""} non comptabilisé{detail.sujetsRestants > 1 ? "s" : ""}</strong>
                   <div className="mt-1 text-xs">
                     {detail.sujetsDepart} au départ − {detail.nombreDeces} décès − {totalVendus} vendus = {detail.sujetsRestants} restants non expliqués.
                     Ajoutez les ventes ou mortalités manquantes, ou confirmez si intentionnel (consommation interne, dons, pertes…).
@@ -1345,7 +1346,7 @@ function ClotureBandeDialog({ detail, isReopen }: { detail: any; isReopen?: bool
                 </>
               ) : (
                 <>
-                  <strong>⚠️ {Math.abs(detail.sujetsRestants)} sujet{Math.abs(detail.sujetsRestants) > 1 ? "s" : ""} en excès dans les ventes</strong>
+                  <strong>{Math.abs(detail.sujetsRestants)} sujet{Math.abs(detail.sujetsRestants) > 1 ? "s" : ""} en excès dans les ventes</strong>
                   <div className="mt-1 text-xs">
                     {detail.sujetsDepart} au départ − {detail.nombreDeces} décès − {totalVendus} vendus.
                     Vérifiez les saisies de ventes ou de mortalités.
@@ -1366,9 +1367,9 @@ function ClotureBandeDialog({ detail, isReopen }: { detail: any; isReopen?: bool
               <div className="text-muted-foreground">Total dépenses :</div>
               <div className="text-right font-medium">{formatFCFA(coutTotal)}</div>
               <div className="text-muted-foreground">Total recettes :</div>
-              <div className="text-right font-medium text-green-700">{formatFCFA(detail.totalRecettes)}</div>
+              <div className="text-right font-medium text-success">{formatFCFA(detail.totalRecettes)}</div>
               <div className="text-muted-foreground border-t pt-2">Marge nette :</div>
-              <div className={`text-right font-bold border-t pt-2 ${margeNette >= 0 ? 'text-green-700' : 'text-red-700'}`}>{formatFCFA(margeNette)}</div>
+              <div className={`text-right font-semibold border-t pt-2 ${margeNette >= 0 ? 'text-success' : 'text-destructive'}`}>{formatFCFA(margeNette)}</div>
               {totalVendus > 0 && (
                 <>
                   <div className="text-muted-foreground">Marge / sujet vendu :</div>
@@ -1438,7 +1439,7 @@ function MobileTabsSheet({ activeTab, onChange }: { activeTab: string; onChange:
               return (
                 <Fragment key={tab.value}>
                 {debutDeGroupe(i) && (
-                  <p className="px-3 pt-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tab.groupe}</p>
+                  <p className="px-3 pt-3 pb-1 text-xs font-medium text-muted-foreground">{tab.groupe}</p>
                 )}
                 <button
                   type="button"
@@ -1872,7 +1873,7 @@ export default function BandeDetailView() {
   const peseesPaged = usePaged(peseesSorted.sorted);
   const consommationPaged = usePaged(consommationSorted.sorted);
 
-  if (isLoadingBande) return <div className="min-h-[50vh] flex items-center justify-center text-muted-foreground">Chargement de la bande...</div>;
+  if (isLoadingBande) return <div className="min-h-[50vh] flex items-center justify-center text-muted-foreground">Chargement de la bande…</div>;
   if (!bande) return <div>Bande introuvable.</div>;
 
   const detail = bande as BandeDetail;
@@ -1922,13 +1923,14 @@ export default function BandeDetailView() {
         </Link>
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold tracking-tight text-foreground">{detail.nom}</h1>
-            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${detail.statut === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">{detail.nom}</h1>
+            {detail.statut === "active" && <span className="jour">J{getAgeJours(detail.dateDeDepart)}</span>}
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${detail.statut === 'active' ? 'bg-success/10 text-success' : 'bg-muted text-foreground'}`}>
               {detail.statut === 'active' ? 'Active' : 'Terminée'}
             </span>
           </div>
           <p className="text-muted-foreground mt-1 text-sm">
-            N° {detail.numero} | Départ : {detail.sujetsDepart} sujets | Restants : {detail.sujetsRestants} sujets
+            N° {detail.numero} · {detail.sujetsDepart} au départ · {detail.sujetsRestants} restants
           </p>
         </div>
       </div>
@@ -1965,8 +1967,8 @@ export default function BandeDetailView() {
                   );
                   if (!existante) return null;
                   return (
-                    <div className="rounded-md border border-amber-300 bg-amber-50 p-3 space-y-2">
-                      <p className="text-sm text-amber-900">
+                    <div className="rounded-md border border-warning/25 bg-warning/10 p-3 space-y-2">
+                      <p className="text-sm text-warning">
                         Un enregistrement existe déjà pour cette date :{" "}
                         <strong>{String(existante.decesJour)} décès</strong> (J{String(existante.ageJours)}).
                         Une seconde ligne ne remplace pas la première — les deux s'additionnent dans les cumuls.
@@ -2077,7 +2079,7 @@ export default function BandeDetailView() {
                   <FormItem><FormLabel>Jour (J+)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
                 <FormField control={traitementForm.control} name="produit" render={({ field }) => (
-                  <FormItem><FormLabel required>Produit</FormLabel><FormControl><Input placeholder="ex: Anticoc, Bipestos..." {...field} /></FormControl><FormMessage /></FormItem>
+                  <FormItem><FormLabel required>Produit</FormLabel><FormControl><Input placeholder="ex: Anticoc, Bipestos…" {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
                 <FormField control={traitementForm.control} name="type" render={({ field }) => (
                   <FormItem>
@@ -2115,7 +2117,7 @@ export default function BandeDetailView() {
                   <FormItem><FormLabel>Jour (J+)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
                 <FormField control={observationForm.control} name="contenu" render={({ field }) => (
-                  <FormItem><FormLabel>Observation</FormLabel><FormControl><Textarea placeholder="Notes du jour..." {...field} /></FormControl><FormMessage /></FormItem>
+                  <FormItem><FormLabel>Observation</FormLabel><FormControl><Textarea placeholder="Notes du jour…" {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
                 <Button type="submit" className="w-full">Enregistrer</Button>
               </form>
@@ -2210,18 +2212,18 @@ export default function BandeDetailView() {
                   const depasseSeuil = montant >= seuilValeurActif;
                   if (!ressembleActif || !depasseSeuil) return null;
                   return (
-                    <div className="border border-blue-200 bg-blue-50 rounded-md p-3 mt-2 text-sm">
-                      <div className="font-semibold text-blue-800 mb-1">💡 Cet équipement devrait-il être un Actif ?</div>
-                      <div className="text-blue-700">
+                    <div className="border border-border bg-muted rounded-md p-3 mt-2 text-sm">
+                      <div className="font-semibold text-foreground mb-1">Cet équipement devrait-il être un actif ?</div>
+                      <div className="text-muted-foreground">
                         <strong>{designation}</strong> à {formatFCFA(montant)} dépasse le seuil de {formatFCFA(seuilValeurActif)}.
                         Les équipements durables (mangeoires, abreuvoirs, balance…) sont mieux gérés comme des <strong>Actifs amortissables</strong> :
                         leur coût est réparti sur plusieurs bandes plutôt que chargé en une seule fois.
                       </div>
                       <div className="mt-2 flex items-center gap-3 flex-wrap">
                         <Link href="/infrastructure">
-                          <a className="text-blue-700 underline text-sm font-medium">→ Enregistrer dans Infrastructure → Actifs</a>
+                          <a className="text-muted-foreground underline text-sm font-medium">→ Enregistrer dans Infrastructure → Actifs</a>
                         </Link>
-                        <span className="text-blue-600 text-xs">(ou continuer ici si c'est intentionnel)</span>
+                        <span className="text-muted-foreground text-xs">(ou continuer ici si c'est intentionnel)</span>
                       </div>
                     </div>
                   );
@@ -2254,7 +2256,7 @@ export default function BandeDetailView() {
             <Form {...depenseVenteForm}>
               <form onSubmit={depenseVenteForm.handleSubmit(onDepenseVenteSubmit)} className="space-y-4">
                 <FormField control={depenseVenteForm.control} name="designation" render={({ field }) => (
-                  <FormItem><FormLabel required>Désignation</FormLabel><FormControl><Input placeholder="ex: Ticket, Sanitaire..." {...field} /></FormControl><FormMessage /></FormItem>
+                  <FormItem><FormLabel required>Désignation</FormLabel><FormControl><Input placeholder="ex: Ticket, Sanitaire…" {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
                 <FormField control={depenseVenteForm.control} name="montant" render={({ field }) => (
                   <FormItem><FormLabel>Montant (FCFA)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>
@@ -2299,7 +2301,7 @@ export default function BandeDetailView() {
             <Button variant="outline" size="sm" className="gap-2" onClick={() => exportBandePDF(detail, depenses || [], ventes || [], chargesFixes, mortaliteItems, peseesItems, consResp)}>
               <Download className="h-4 w-4" /> PDF
             </Button>
-            <Button variant="default" size="sm" className="gap-2" onClick={() => generateRapportBande(
+            <Button variant="outline" size="sm" className="gap-2" onClick={() => generateRapportBande(
               detail,
               depenses || [],
               ventes || [],
@@ -2321,11 +2323,12 @@ export default function BandeDetailView() {
             {!isReadOnly && detail.statut === "active" && (
               <Button
                 size="sm"
-                className="gap-2 bg-green-700 hover:bg-green-800 text-white"
+                className="gap-2"
                 onClick={() => setJournalOpen(true)}
                 data-testid="button-saisir-journee"
               >
-                📋 Saisir la journée
+                <ClipboardList className="h-4 w-4" aria-hidden="true" />
+                Saisir la journée
               </Button>
             )}
           </div>
@@ -2378,7 +2381,7 @@ export default function BandeDetailView() {
                 <Card className="shadow-sm">
                   <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Sujets restants</CardTitle></CardHeader>
                   <CardContent>
-                    <div className="text-2xl font-bold text-foreground">{detail.sujetsRestants}</div>
+                    <div className="text-2xl font-semibold text-foreground">{detail.sujetsRestants}</div>
                     <div className="text-xs text-muted-foreground mt-1 space-y-0.5">
                       <p>{detail.sujetsDepart} départ − {detail.nombreDeces} décès ({tauxMortalite}%)</p>
                       {totalVendus > 0 && <p>− {totalVendus} vendus</p>}
@@ -2391,7 +2394,7 @@ export default function BandeDetailView() {
                 <Card className="shadow-sm">
                   <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Coût de production</CardTitle></CardHeader>
                   <CardContent>
-                    <div className="text-2xl font-bold text-foreground">{formatFCFA(detail.totalDepenses + detail.chargesFixesTotal)}</div>
+                    <div className="text-2xl font-semibold text-foreground">{formatFCFA(detail.totalDepenses + detail.chargesFixesTotal)}</div>
                     <p className="text-xs text-muted-foreground mt-1">Coût / sujet départ : {formatFCFA((detail as any).coutParSujetDepart ?? detail.coutParSujet)}</p>
                     {(detail as any).coutParSujetVivant != null && (
                       <p className="text-xs text-muted-foreground">Coût / sujet vivant : {formatFCFA((detail as any).coutParSujetVivant)}</p>
@@ -2402,14 +2405,14 @@ export default function BandeDetailView() {
                 <Card className="shadow-sm">
                   <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Recettes brutes</CardTitle></CardHeader>
                   <CardContent>
-                    <div className="text-2xl font-bold text-foreground">{formatFCFA(detail.totalRecettes)}</div>
+                    <div className="text-2xl font-semibold text-foreground">{formatFCFA(detail.totalRecettes)}</div>
                     {totalVendus > 0 && <p className="text-xs text-muted-foreground mt-1">{totalVendus} poulets vendus</p>}
                   </CardContent>
                 </Card>
                 <Card className="shadow-sm">
                   <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Bénéfice net</CardTitle></CardHeader>
                   <CardContent>
-                    <div className={`text-2xl font-bold ${detail.beneficeNet >= 0 ? 'text-green-700' : 'text-red-600'}`}>{formatFCFA(detail.beneficeNet)}</div>
+                    <div className={`text-2xl font-semibold ${detail.beneficeNet >= 0 ? 'text-success' : 'text-destructive'}`}>{formatFCFA(detail.beneficeNet)}</div>
                     <p className="text-xs text-muted-foreground mt-1">Sans charges : {formatFCFA(detail.beneficeNetSansCharges)}</p>
                   </CardContent>
                 </Card>
@@ -2438,18 +2441,18 @@ export default function BandeDetailView() {
             });
             if (detail.chargesFixesTotal > 0) catTotals["Charges fixes"] = detail.chargesFixesTotal;
             const pieData = Object.entries(catTotals).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
-            const COLORS = ["#2d6a4f", "#40916c", "#52b788", "#74c69d", "#d4a373", "#e07a5f", "#8b5cf6", "#64748b"];
+            const COLORS = SERIES;
             if (pieData.length === 0) return null;
             const total = pieData.reduce((s, d) => s + d.value, 0);
             return (
               <Card>
-                <CardHeader><CardTitle className="text-xl">Répartition des coûts</CardTitle></CardHeader>
+                <CardHeader><CardTitle className="text-base font-semibold">Répartition des coûts</CardTitle></CardHeader>
                 <CardContent>
                   <div className="grid md:grid-cols-2 gap-6 items-center">
                     <Graphique>
                       <ResponsiveContainer width="100%" height={280}>
                         <PieChart>
-                          <Pie data={pieData} cx="50%" cy="50%" innerRadius={60} outerRadius={110} dataKey="value" paddingAngle={2} label={({ percent }) => `${(percent * 100).toFixed(0)}%`} labelLine={false}>
+                          <Pie data={pieData} cx="50%" cy="50%" innerRadius={60} outerRadius={110} dataKey="value" paddingAngle={2} label={false} labelLine={false}>
                             {pieData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} stroke="white" strokeWidth={2} />)}
                           </Pie>
                           <Tooltip formatter={(v: number) => formatFCFA(v)} />
@@ -2563,8 +2566,8 @@ export default function BandeDetailView() {
                         <YAxis yAxisId="right" orientation="right" unit="%" />
                         <Tooltip />
                         <Legend formatter={legendeLisible} />
-                        <Bar yAxisId="left" dataKey="deces" name="Décès / jour" fill="#ef4444" />
-                        <Line yAxisId="right" type="monotone" dataKey="taux" name="Taux cumulé %" stroke="#f59e0b" strokeWidth={2} dot={{ r: 3 }} />
+                        <Bar yAxisId="left" dataKey="deces" name="Décès / jour" fill={LATERITE} />
+                        <Line yAxisId="right" type="monotone" dataKey="taux" name="Taux cumulé %" stroke={NEUTRE} strokeWidth={2} dot={{ r: 3 }} />
                       </ComposedChart>
                     </ResponsiveContainer>
                   </Graphique>
@@ -2582,7 +2585,7 @@ export default function BandeDetailView() {
                           <div key={phase.nom} className="p-4 rounded-lg border" style={{ borderLeftColor: phase.color, borderLeftWidth: 4 }}>
                             <div className="text-sm font-medium text-muted-foreground">{phase.label}</div>
                             <div className="text-xs text-muted-foreground mb-1">J{phase.min} - J{phase.max > 100 ? "+" : phase.max}</div>
-                            <div className="text-2xl font-bold">{phase.totalDeces}</div>
+                            <div className="text-2xl font-semibold">{phase.totalDeces}</div>
                             <div className="text-xs text-muted-foreground">{taux}% du total</div>
                           </div>
                         );
@@ -2617,14 +2620,14 @@ export default function BandeDetailView() {
                       <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">Aucune donnée de mortalité</TableCell></TableRow>
                     ) : (
                       mortalitePaged.paginated.map((m) => (
-                        <TableRow key={m.id as number} className={m.alerteRouge ? "bg-red-50" : ""}>
+                        <TableRow key={m.id as number} className={m.alerteRouge ? "bg-destructive/10" : ""}>
                           <TableCell>{m.date as string}</TableCell>
                           <TableCell className="text-right">J{m.ageJours as number}</TableCell>
                           <TableCell className="text-right font-medium">{m.decesJour as number}</TableCell>
                           <TableCell className="text-right">{m.decesCumules as number}</TableCell>
-                          <TableCell className={`text-right font-medium ${(m.tauxMortalite as number) > 5 ? "text-red-600" : ""}`}>
+                          <TableCell className={`text-right font-medium ${(m.tauxMortalite as number) > 5 ? "text-destructive" : ""}`}>
                             {m.tauxMortalite as number}%
-                            {Boolean(m.alerteRouge) && <span className="ml-1 text-xs text-red-600">ALERTE</span>}
+                            {Boolean(m.alerteRouge) && <span className="ml-1 text-xs text-destructive">ALERTE</span>}
                           </TableCell>
                           {!isReadOnly && (
                             <TableCell className="text-right">
@@ -2687,8 +2690,8 @@ export default function BandeDetailView() {
                       <YAxis unit="g" />
                       <Tooltip />
                       <Legend formatter={legendeLisible} />
-                      <Line type="monotone" dataKey="poids" name="Poids réel (g)" legendType="plainline" stroke="#22c55e" strokeWidth={2} dot={{ r: 4 }} connectNulls />
-                      <Line type="monotone" dataKey="reference" name="Référence COBB 500 (g)" legendType="plainline" stroke="#3b82f6" strokeDasharray="5 5" strokeWidth={2} dot={{ r: 3 }} connectNulls />
+                      <Line type="monotone" dataKey="poids" name="Poids réel (g)" legendType="plainline" stroke={VERT} strokeWidth={2} dot={{ r: 4 }} connectNulls />
+                      <Line type="monotone" dataKey="reference" name="Référence COBB 500 (g)" legendType="plainline" stroke={NEUTRE} strokeDasharray="4 4" strokeWidth={2} dot={{ r: 3 }} connectNulls />
                     </LineChart>
                   </ResponsiveContainer>
                 </Graphique>
@@ -2725,18 +2728,18 @@ export default function BandeDetailView() {
                           const cv = p.cv as number | null;
                           const cvAlerte = cv != null && cv > 10;
                           return (
-                          <TableRow key={p.id as number} className={p.alertePoids ? "bg-orange-50" : ""}>
+                          <TableRow key={p.id as number} className={p.alertePoids ? "bg-warning/10" : ""}>
                             <TableCell>{p.date as string}</TableCell>
                             <TableCell className="text-right">J{p.ageJours as number}</TableCell>
                             <TableCell className="text-right font-medium">{p.poidsMoyenG as number}g</TableCell>
                             <TableCell className="text-right text-xs text-muted-foreground">
                               {p.poidsMinG != null && p.poidsMaxG != null ? `${p.poidsMinG} / ${p.poidsMaxG}` : "-"}
                             </TableCell>
-                            <TableCell className={`text-right font-medium text-xs ${cvAlerte ? "text-orange-700" : cv != null ? "text-green-700" : "text-muted-foreground"}`}>
+                            <TableCell className={`text-right font-medium text-xs ${cvAlerte ? "text-warning" : cv != null ? "text-success" : "text-muted-foreground"}`}>
                               {cv != null ? `${cv} %` : "-"}
                             </TableCell>
                             <TableCell className="text-right text-muted-foreground">{p.objectifPoidsG ? `${p.objectifPoidsG}g` : "-"}</TableCell>
-                            <TableCell className={`text-right font-medium ${p.ecart && (p.ecart as number) < 0 ? "text-orange-700" : "text-green-700"}`}>
+                            <TableCell className={`text-right font-medium ${p.ecart && (p.ecart as number) < 0 ? "text-warning" : "text-success"}`}>
                               {p.ecart != null ? `${(p.ecart as number) > 0 ? "+" : ""}${p.ecart}g` : "-"}
                             </TableCell>
                             {!isReadOnly && (
@@ -2744,7 +2747,7 @@ export default function BandeDetailView() {
                                 <Button variant="ghost" size="icon" aria-label={`Supprimer la pesée de J${String(p.ageJours)}`} className="h-8 w-8 text-destructive" onClick={async () => {
                                   if (await confirmAction({
                                     title: "Supprimer cette pesée ?",
-                                    description: "Cette mesure de poids sera retirée du suivi de croissance.",
+                                    description: "Cette mesure de poids sera retirée du suivi de croissance",
                                     confirmText: "Supprimer",
                                     destructive: true,
                                   })) {
@@ -2778,22 +2781,22 @@ export default function BandeDetailView() {
                   <div className="grid grid-cols-3 gap-4 p-4 bg-muted/30 rounded-lg">
                     <div>
                       <span className="text-muted-foreground text-xs block">Total aliment</span>
-                      <span className="font-bold text-lg">{consResp.totalAlimentKg as number || 0} kg</span>
+                      <span className="font-semibold text-lg">{consResp.totalAlimentKg as number || 0} kg</span>
                     </div>
                     <div>
                       <span className="text-muted-foreground text-xs block">IC</span>
-                      <span className={`font-bold text-lg ${
-                        consResp.ic ? ((consResp.ic as number) <= 1.8 ? "text-green-700" : (consResp.ic as number) <= 2.2 ? "text-orange-700" : "text-red-600") : ""
+                      <span className={`font-semibold text-lg ${
+                        consResp.ic ? ((consResp.ic as number) <= 1.8 ? "text-success" : (consResp.ic as number) <= 2.2 ? "text-warning" : "text-destructive") : ""
                       }`}>
                         {consResp.ic ? (consResp.ic as number).toFixed(2) : "-"}
                       </span>
                     </div>
                     <div>
                       <span className="text-muted-foreground text-xs block">Statut IC</span>
-                      <span className={`font-bold text-sm px-2 py-0.5 rounded ${
-                        consResp.icStatus === "bon" ? "bg-green-100 text-green-800" :
-                        consResp.icStatus === "moyen" ? "bg-orange-100 text-orange-800" :
-                        consResp.icStatus === "mauvais" ? "bg-red-100 text-red-800" : "text-muted-foreground"
+                      <span className={`font-semibold text-sm px-2 py-0.5 rounded ${
+                        consResp.icStatus === "bon" ? "bg-success/10 text-success" :
+                        consResp.icStatus === "moyen" ? "bg-warning/10 text-warning" :
+                        consResp.icStatus === "mauvais" ? "bg-destructive/10 text-destructive" : "text-muted-foreground"
                       }`}>
                         {consResp.icStatus ? (consResp.icStatus as string).toUpperCase() : "-"}
                       </span>
@@ -2808,9 +2811,9 @@ export default function BandeDetailView() {
                           <div key={phase.label} className="p-3 rounded-lg border text-sm" style={{ borderLeftColor: phase.color, borderLeftWidth: 3 }}>
                             <div className="font-medium">{phase.label}</div>
                             <div className="text-muted-foreground text-xs">{phase.alimentKg.toFixed(1)} kg aliment</div>
-                            <div className="font-bold text-lg">
+                            <div className="font-semibold text-lg">
                               {phase.ic ? (
-                                <span className={phase.ic <= 1.8 ? "text-green-700" : phase.ic <= 2.2 ? "text-orange-700" : "text-red-600"}>
+                                <span className={phase.ic <= 1.8 ? "text-success" : phase.ic <= 2.2 ? "text-warning" : "text-destructive"}>
                                   {phase.ic}
                                 </span>
                               ) : "-"}
@@ -2843,7 +2846,7 @@ export default function BandeDetailView() {
                                   <Button variant="ghost" size="icon" aria-label={`Supprimer la consommation du ${formatDateCourte(c.date as string)}`} className="h-8 w-8 text-destructive" onClick={async () => {
                                     if (await confirmAction({
                                       title: "Supprimer cette consommation ?",
-                                      description: "L'enregistrement de consommation d'aliment sera retiré du registre.",
+                                      description: "L'enregistrement de consommation d'aliment sera retiré du registre",
                                       confirmText: "Supprimer",
                                       destructive: true,
                                     })) {
@@ -2892,7 +2895,7 @@ export default function BandeDetailView() {
                       <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">Aucune vaccination programmée</TableCell></TableRow>
                     ) : (
                       vaccinationsPaged.paginated.map((v) => (
-                        <TableRow key={v.id as number} className={v.enRetard && v.fait !== "oui" ? "bg-red-50" : v.fait === "oui" ? "bg-green-50/50" : ""}>
+                        <TableRow key={v.id as number} className={v.enRetard && v.fait !== "oui" ? "bg-destructive/10" : v.fait === "oui" ? "bg-success/10" : ""}>
                           <TableCell className="font-medium">J{v.jourPrevu as number}</TableCell>
                           <TableCell>
                             <div>
@@ -2903,9 +2906,9 @@ export default function BandeDetailView() {
                           <TableCell>{v.datePrevue as string}</TableCell>
                           <TableCell>
                             {v.fait === "oui" ? (
-                              <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded bg-green-100 text-green-800"><Check className="h-3 w-3" /> Fait</span>
+                              <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded bg-success/10 text-success"><Check className="h-3 w-3" /> Fait</span>
                             ) : v.enRetard ? (
-                              <span className="text-xs font-semibold text-red-700 bg-red-100 px-2 py-0.5 rounded">EN RETARD</span>
+                              <span className="text-xs font-semibold text-destructive bg-destructive/10 px-2 py-0.5 rounded">EN RETARD</span>
                             ) : (
                               <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">En attente</span>
                             )}
@@ -2944,7 +2947,7 @@ export default function BandeDetailView() {
                       <YAxis unit="L" />
                       <Tooltip />
                       <Legend formatter={legendeLisible} />
-                      <Area type="monotone" dataKey="litres" name="Eau (L)" fill="#3b82f6" fillOpacity={0.2} stroke="#3b82f6" strokeWidth={2} />
+                      <Area type="monotone" dataKey="litres" name="Eau (L)" fill={VERT} fillOpacity={0.12} stroke={VERT} strokeWidth={2} />
                     </ComposedChart>
                   </ResponsiveContainer>
                 </Graphique>
@@ -2962,11 +2965,11 @@ export default function BandeDetailView() {
                 <div className="grid grid-cols-2 gap-4 p-4 bg-muted/30 rounded-lg mb-4">
                   <div>
                     <span className="text-muted-foreground text-xs block">Total eau</span>
-                    <span className="font-bold text-lg">{eauItems.reduce((s: number, e: any) => s + e.quantiteLitres, 0).toFixed(1)} L</span>
+                    <span className="font-semibold text-lg">{eauItems.reduce((s: number, e: any) => s + e.quantiteLitres, 0).toFixed(1)} L</span>
                   </div>
                   <div>
                     <span className="text-muted-foreground text-xs block">Moy / jour</span>
-                    <span className="font-bold text-lg">
+                    <span className="font-semibold text-lg">
                       {(eauItems.reduce((s: number, e: any) => s + e.quantiteLitres, 0) / eauItems.length).toFixed(1)} L
                     </span>
                   </div>
@@ -2996,7 +2999,7 @@ export default function BandeDetailView() {
                               <Button variant="ghost" size="icon" aria-label={`Supprimer la consommation d'eau de J${String(e.ageJours)}`} className="h-8 w-8 text-destructive" onClick={async () => {
                                 if (await confirmAction({
                                   title: "Supprimer cet enregistrement d'eau ?",
-                                  description: "Cette consommation d'eau sera retirée du registre.",
+                                  description: "Cette consommation d'eau sera retirée du registre",
                                   confirmText: "Supprimer",
                                   destructive: true,
                                 })) {
@@ -3046,10 +3049,10 @@ export default function BandeDetailView() {
                           <TableCell className="font-medium">{t.produit}</TableCell>
                           <TableCell>
                             <span className={`text-xs px-2 py-0.5 rounded ${
-                              t.type === "vaccin" ? "bg-blue-100 text-blue-800" :
-                              t.type === "preventif" ? "bg-green-100 text-green-800" :
-                              t.type === "complement" ? "bg-purple-100 text-purple-800" :
-                              "bg-orange-100 text-orange-800"
+                              t.type === "vaccin" ? "bg-muted text-foreground" :
+                              t.type === "preventif" ? "bg-success/10 text-success" :
+                              t.type === "complement" ? "bg-muted text-foreground" :
+                              "bg-warning/10 text-warning"
                             }`}>{t.type}</span>
                           </TableCell>
                           <TableCell className="text-muted-foreground">{t.dosage || "-"}</TableCell>
@@ -3059,7 +3062,7 @@ export default function BandeDetailView() {
                               <Button variant="ghost" size="icon" aria-label={`Supprimer le traitement ${String(t.produit)} (J${String(t.ageJours)})`} className="h-8 w-8 text-destructive" onClick={async () => {
                                 if (await confirmAction({
                                   title: "Supprimer ce traitement ?",
-                                  description: "Le traitement enregistré sera retiré du registre.",
+                                  description: "Le traitement enregistré sera retiré du registre",
                                   confirmText: "Supprimer",
                                   destructive: true,
                                 })) {
@@ -3104,7 +3107,7 @@ export default function BandeDetailView() {
                     <div key={o.id} className="p-4 border rounded-lg flex justify-between items-start gap-4">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="text-xs font-medium bg-muted px-2 py-0.5 rounded">J{o.ageJours}</span>
+                          <span className="jour">J{o.ageJours}</span>
                           <span className="text-xs text-muted-foreground">{o.date}</span>
                         </div>
                         <p className="text-sm">{o.contenu}</p>
@@ -3113,7 +3116,7 @@ export default function BandeDetailView() {
                         <Button variant="ghost" size="icon" aria-label={`Supprimer l'observation de J${String(o.ageJours)}`} className="h-8 w-8 text-destructive shrink-0" onClick={async () => {
                           if (await confirmAction({
                             title: "Supprimer cette observation ?",
-                            description: "L'observation sera retirée du registre.",
+                            description: "L'observation sera retirée du registre",
                             confirmText: "Supprimer",
                             destructive: true,
                           })) {

@@ -207,7 +207,7 @@ export default function JournalDuJour({ bande, open, onOpenChange, onSuccess }: 
       } else if (anyQueued) {
         toast({
           title: "Saisie enregistrée localement",
-          description: "Synchronisation automatique au retour de connexion.",
+          description: "Synchronisation automatique au retour de connexion",
         });
       } else {
         toast({ title: `Journée J${ageJours} enregistrée pour ${bande.nom}` });
@@ -247,13 +247,10 @@ export default function JournalDuJour({ bande, open, onOpenChange, onSuccess }: 
 
         <div className="bg-muted/50 rounded-lg p-4 mb-2 space-y-1" data-testid="journal-header">
           <div className="flex items-center gap-2 text-base font-semibold">
-            <span aria-hidden>🐔</span>
             <span>{bande.nom}</span>
+            <span className="jour">J{ageJours}</span>
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-            <span>📅 {formatDateFR(todayDate)}</span>
-            <span>⏱️ J{ageJours}</span>
-          </div>
+          <div className="text-sm text-muted-foreground">{formatDateFR(todayDate)}</div>
         </div>
 
         <Form {...form}>
@@ -264,7 +261,7 @@ export default function JournalDuJour({ bande, open, onOpenChange, onSuccess }: 
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    Décès aujourd'hui<span className="text-red-600 ml-1">*</span>
+                    Décès aujourd'hui<span className="text-destructive ml-1">*</span>
                   </FormLabel>
                   <FormControl>
                     <Input
@@ -427,7 +424,7 @@ export default function JournalDuJour({ bande, open, onOpenChange, onSuccess }: 
                     <FormLabel className="text-xs">Produit</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Ex: Amoxicilline, Vitamines, Anticoccidien..."
+                        placeholder="Ex: Amoxicilline, Vitamines, Anticoccidien…"
                         data-testid="input-traitement-produit"
                         {...field}
                       />
@@ -470,7 +467,7 @@ export default function JournalDuJour({ bande, open, onOpenChange, onSuccess }: 
                   <FormControl>
                     <Textarea
                       rows={3}
-                      placeholder="Traitements administrés, comportement anormal, visiteurs, météo, problèmes observés..."
+                      placeholder="Traitements administrés, comportement anormal, visiteurs, météo, problèmes observés…"
                       data-testid="input-observations"
                       {...field}
                     />
@@ -493,7 +490,7 @@ export default function JournalDuJour({ bande, open, onOpenChange, onSuccess }: 
                   Enregistrement...
                 </>
               ) : (
-                "✓ Enregistrer la journée"
+                "Enregistrer la journée"
               )}
             </Button>
           </form>

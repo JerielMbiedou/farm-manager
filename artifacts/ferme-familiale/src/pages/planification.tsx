@@ -13,6 +13,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { useSortable } from "@/lib/use-sortable";
 import { legendeLisible } from "@/lib/chart-legende";
 import { SortableHead } from "@/components/sortable-head";
+import { SERIES, VERT, NEUTRE } from "@/lib/palette";
 
 interface PlannedBande {
   id: string;
@@ -23,7 +24,7 @@ interface PlannedBande {
   couleur: string;
 }
 
-const COULEURS = ["#3b82f6", "#22c55e", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4", "#ec4899", "#64748b"];
+const COULEURS = SERIES;
 
 export default function Planification() {
   const { data: bandes } = useListBandes();
@@ -79,7 +80,7 @@ export default function Planification() {
       dateDebut: b.dateDebut,
       sujets: b.sujetsDepart,
       dureeJours: b.dureeElevage || 45,
-      couleur: "#64748b",
+      couleur: NEUTRE,
     }));
     return [...existing, ...plans];
   }, [bandes, plans]);
@@ -110,10 +111,7 @@ export default function Planification() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-primary flex items-center gap-2">
-            <Calendar className="h-8 w-8" />
-            Planification des bandes
-          </h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Planification des bandes</h1>
           <p className="text-muted-foreground mt-1">Planifiez vos futures bandes et estimez les besoins en aliments</p>
         </div>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
@@ -215,16 +213,16 @@ export default function Planification() {
                       <TableCell className="font-medium">{p.nom}</TableCell>
                       <TableCell className="text-right">{p.sujets}</TableCell>
                       <TableCell className="text-right">{p.totalKg.toLocaleString("fr-FR")} kg</TableCell>
-                      <TableCell className="text-right font-bold">{p.sacs}</TableCell>
+                      <TableCell className="text-right font-semibold">{p.sacs}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
                 <TableFooter>
                   <TableRow className="bg-primary/5">
-                    <TableCell className="font-bold">Total</TableCell>
-                    <TableCell className="text-right font-bold">{estimationsAliments.reduce((s, p) => s + p.sujets, 0)}</TableCell>
-                    <TableCell className="text-right font-bold">{estimationsAliments.reduce((s, p) => s + p.totalKg, 0).toLocaleString("fr-FR")} kg</TableCell>
-                    <TableCell className="text-right font-bold">{estimationsAliments.reduce((s, p) => s + p.sacs, 0)}</TableCell>
+                    <TableCell className="font-semibold">Total</TableCell>
+                    <TableCell className="text-right font-semibold">{estimationsAliments.reduce((s, p) => s + p.sujets, 0)}</TableCell>
+                    <TableCell className="text-right font-semibold">{estimationsAliments.reduce((s, p) => s + p.totalKg, 0).toLocaleString("fr-FR")} kg</TableCell>
+                    <TableCell className="text-right font-semibold">{estimationsAliments.reduce((s, p) => s + p.sacs, 0)}</TableCell>
                   </TableRow>
                 </TableFooter>
               </Table>
@@ -238,7 +236,7 @@ export default function Planification() {
                       <YAxis />
                       <Tooltip />
                       <Legend formatter={legendeLisible} />
-                      <Bar dataKey="sacs" name="Sacs d'aliment" fill="#3b82f6" />
+                      <Bar dataKey="sacs" name="Sacs d'aliment" fill={VERT} />
                     </BarChart>
                   </ResponsiveContainer>
                 </Graphique>

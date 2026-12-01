@@ -179,12 +179,12 @@ export default function Financement() {
   const totalInvesti = financements?.reduce((acc, curr) => acc + curr.montant, 0) || 0;
   const investisseurNoms = [...new Set(financements?.map(f => f.nom) || [])];
 
-  if (isLoading) return <div className="min-h-[50vh] flex items-center justify-center text-muted-foreground">Chargement...</div>;
+  if (isLoading) return <div className="min-h-[50vh] flex items-center justify-center text-muted-foreground">Chargement…</div>;
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">Apports & prêts</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Apports & prêts</h1>
         <p className="text-muted-foreground mt-1">Suivi des apports, prêts et remboursements</p>
       </div>
 
@@ -286,7 +286,7 @@ export default function Financement() {
                         <TableCell>{format(new Date(item.date), 'dd/MM/yyyy')}</TableCell>
                         <TableCell className="font-medium">{item.nom}</TableCell>
                         <TableCell>
-                          <Badge variant={isPret ? "default" : "secondary"} className={isPret ? "bg-blue-100 text-blue-800 border-blue-200" : ""}>
+                          <Badge variant={isPret ? "default" : "secondary"} className={isPret ? "bg-muted text-foreground border-border" : ""}>
                             {isPret ? "Prêt" : "Apport"}
                           </Badge>
                         </TableCell>
@@ -310,8 +310,8 @@ export default function Financement() {
               </TableBody>
               <TableFooter>
                 <TableRow className="bg-primary/5 hover:bg-primary/5">
-                  <TableCell colSpan={5} className="font-bold text-lg">Total investi</TableCell>
-                  <TableCell className="text-right font-bold text-lg text-primary">{formatFCFA(totalInvesti)}</TableCell>
+                  <TableCell colSpan={5} className="font-semibold text-lg">Total investi</TableCell>
+                  <TableCell className="text-right font-semibold text-lg text-primary">{formatFCFA(totalInvesti)}</TableCell>
                   {!isReadOnly && <TableCell></TableCell>}
                 </TableRow>
               </TableFooter>
@@ -319,7 +319,7 @@ export default function Financement() {
           </div>
           )}
 
-          <div className="text-right text-sm font-bold text-primary px-2">
+          <div className="text-right text-sm font-semibold text-primary px-2">
             Total investi : {formatFCFA(totalInvesti)}
           </div>
         </TabsContent>
@@ -339,7 +339,7 @@ export default function Financement() {
                         <FormItem>
                           <FormLabel>Investisseur</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl><SelectTrigger><SelectValue placeholder="Choisir..." /></SelectTrigger></FormControl>
+                            <FormControl><SelectTrigger><SelectValue placeholder="Choisir…" /></SelectTrigger></FormControl>
                             <SelectContent>
                               {investisseurNoms.map(nom => <SelectItem key={nom} value={nom}>{nom}</SelectItem>)}
                             </SelectContent>
@@ -412,11 +412,11 @@ export default function Financement() {
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Total remboursé</span>
-                    <span className="font-medium text-green-700">{formatFCFA(s.totalRembourse)}</span>
+                    <span className="font-medium text-success">{formatFCFA(s.totalRembourse)}</span>
                   </div>
                   <div className="border-t pt-2 flex justify-between">
                     <span className="font-semibold">Solde restant dû</span>
-                    <span className={`font-bold text-lg ${s.soldeRestant > 0 ? "text-orange-700" : "text-green-700"}`}>{formatFCFA(s.soldeRestant)}</span>
+                    <span className={`font-semibold text-lg ${s.soldeRestant > 0 ? "text-warning" : "text-success"}`}>{formatFCFA(s.soldeRestant)}</span>
                   </div>
                 </CardContent>
               </Card>
@@ -484,7 +484,7 @@ function FinancementsTable({
                   <TableCell>{format(new Date(item.date), 'dd/MM/yyyy')}</TableCell>
                   <TableCell className="font-medium">{item.nom}</TableCell>
                   <TableCell>
-                    <Badge variant={isPret ? "default" : "secondary"} className={isPret ? "bg-blue-100 text-blue-800 border-blue-200" : ""}>
+                    <Badge variant={isPret ? "default" : "secondary"} className={isPret ? "bg-muted text-foreground border-border" : ""}>
                       {isPret ? "Prêt" : "Apport"}
                     </Badge>
                   </TableCell>

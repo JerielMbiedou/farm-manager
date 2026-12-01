@@ -278,7 +278,7 @@ export default function ScanFiche({ bandeId, bandeStartDate, onDataSaved }: Scan
               <p className="text-xs text-muted-foreground">JPG, PNG - max 8 Mo</p>
             </div>
             {error && (
-              <div className="flex items-center gap-2 p-3 bg-red-50 text-red-700 rounded text-sm dark:bg-red-900/20">
+              <div className="flex items-center gap-2 p-3 bg-destructive/10 text-destructive rounded text-sm dark:bg-destructive/15">
                 <AlertTriangle className="h-4 w-4" /> {error}
               </div>
             )}
@@ -288,7 +288,7 @@ export default function ScanFiche({ bandeId, bandeStartDate, onDataSaved }: Scan
         {scanning && (
           <div className="flex flex-col items-center gap-4 p-8">
             <Loader2 className="h-10 w-10 animate-spin text-primary" />
-            <p className="text-muted-foreground">Analyse de la fiche en cours...</p>
+            <p className="text-muted-foreground">Analyse de la fiche en cours…</p>
             {preview && <img src={preview} alt="Fiche" className="max-h-48 rounded border" />}
           </div>
         )}
@@ -399,7 +399,7 @@ export default function ScanFiche({ bandeId, bandeStartDate, onDataSaved }: Scan
             </div>
 
             {error && (
-              <div className="flex items-center gap-2 p-3 bg-red-50 text-red-700 rounded text-sm dark:bg-red-900/20">
+              <div className="flex items-center gap-2 p-3 bg-destructive/10 text-destructive rounded text-sm dark:bg-destructive/15">
                 <AlertTriangle className="h-4 w-4" /> {error}
               </div>
             )}
@@ -412,7 +412,7 @@ export default function ScanFiche({ bandeId, bandeStartDate, onDataSaved }: Scan
               </DialogClose>
               <Button onClick={handleSave} disabled={saving} className="gap-2">
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-                {saving ? "Enregistrement..." : "Enregistrer les données"}
+                {saving ? "Enregistrement…" : "Enregistrer les données"}
               </Button>
             </DialogFooter>
           </div>
@@ -420,7 +420,7 @@ export default function ScanFiche({ bandeId, bandeStartDate, onDataSaved }: Scan
 
         {extracted && editData.length === 0 && (
           <div className="flex flex-col items-center gap-4 p-8">
-            <AlertTriangle className="h-10 w-10 text-yellow-500" />
+            <AlertTriangle className="h-10 w-10 text-warning" />
             <p>Aucune donnée n'a pu être extraite de cette image. Essayez avec une photo plus nette.</p>
             <Button onClick={reset} variant="outline">Réessayer</Button>
           </div>

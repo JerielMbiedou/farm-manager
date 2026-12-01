@@ -4,9 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { formatFCFA } from "@/lib/format";
-import { Graphique, resumeValeurs } from "@/components/graphique";
-import { Wallet, Receipt, Construction, Bird, AlertTriangle, Syringe, TrendingUp, ArrowRight, Check, Calendar, Scale, Activity } from "lucide-react";
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
+import { getPhasesSync } from "@/lib/branding";
+import { Bird, AlertTriangle, Check, ClipboardList, ChevronRight } from "lucide-react";
 import { Link } from "wouter";
 import SaisieRapide from "@/components/saisie-rapide";
 import JournalDuJour from "@/components/journal-du-jour";
@@ -52,6 +51,52 @@ type BandeActiveCard = {
   mortDernieres24h: number;
 };
 
+/** Ligne de vie d'une bande : J1 jusqu'à l'abattage, les phases en tons de vert,
+ *  la latérite au-delà de la durée prévue, et un repère sur le jour présent. */
+function LigneDeVie({ age, joursRestants }: { age: number; joursRestants: number | null }) {
+  const phases = getPhasesSync();
+  const finPrevue = joursRestants != null && joursRestants > 0
+    ? age + joursRestants
+    : phases[2]?.max ?? 45;
+  const fin = Math.max(finPrevue, age);
+  const segments = phases
+    .map((p) => ({ ...p, de: Math.max(p.min, 1), a: Math.min(p.max, fin) }))
+    .filter((p) => p.a >= p.de);
+  const pos = (j: number) => `${((j - 1) / Math.max(fin - 1, 1)) * 100}%`;
+  const depasse = age > finPrevue;
+  return (
+    <div className="space-y-1">
+      <div className="relative py-1" aria-hidden="true">
+        <div className="h-1.5 rounded-full overflow-hidden bg-muted flex">
+          {segments.map((p) => (
+            <div
+              key={p.nom}
+              style={{ width: `${((p.a - p.de + 1) / fin) * 100}%`, backgroundColor: p.color, opacity: p.min > age ? 0.35 : 1 }}
+            />
+          ))}
+        </div>
+        <div
+          className={`absolute top-0 bottom-0 w-0.5 -ml-px rounded-full ${depasse ? "bg-warning" : "bg-foreground"}`}
+          style={{ left: pos(age) }}
+        />
+      </div>
+      <div className="flex justify-between text-[11px] font-mono tabular-nums text-muted-foreground">
+        <span>J1</span>
+        <span className={depasse ? "text-warning" : ""}>{depasse ? `Abattage prévu à J${finPrevue}, dépassé` : `Abattage J${finPrevue}`}</span>
+      </div>
+    </div>
+  );
+}
+
+function Chiffre({ label, children, ton }: { label: string; children: React.ReactNode; ton?: string }) {
+  return (
+    <div className="min-w-0">
+      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className={`text-sm font-medium tabular-nums truncate ${ton ?? ""}`}>{children}</div>
+    </div>
+  );
+}
+
 export default function Dashboard() {
   const { data: summary, isLoading, error } = useGetDashboardSummary();
   const queryClient = useQueryClient();
@@ -60,11 +105,11 @@ export default function Dashboard() {
 
   if (isLoading) return (
     <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3">
-      <div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" />
-      <span className="text-sm text-muted-foreground">Chargement du tableau de bord...</span>
+      <div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+      <span className="text-sm text-muted-foreground">Chargement du tableau de bord…</span>
     </div>
   );
-  if (error || !summary) return <div className="text-destructive">Erreur de chargement des données.</div>;
+  if (error || !summary) return <div className="text-destructive">Erreur de chargement des données</div>;
 
   const s = summary as unknown as Record<string, unknown>;
   const prochainesVaccinations = (s.prochainesVaccinations as ProchaineVacc[]) || [];
@@ -74,6 +119,12 @@ export default function Dashboard() {
   const alerteSoldeBas = !!s.alerteSoldeBas;
   const seuilSoldeCaisse = (s.seuilSoldeCaisse as number) || 0;
   const bandesActives = (summary.bandesActives as unknown as BandeActiveCard[]) || [];
+  const depenses = [...((summary.depensesParCategorie as { categorie: string; montant: number }[]) || [])]
+    .filter((d) => d.montant > 0)
+    .sort((a, b) => b.montant - a.montant);
+  const depenseMax = depenses[0]?.montant || 1;
+  const depenseTotal = depenses.reduce((t, d) => t + d.montant, 0);
+  const aujourdhui = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
   const markVaccinDone = async (bandeId: number, vaccinId: number) => {
     try {
@@ -94,124 +145,101 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight mb-1">Tableau de bord</h1>
-        <p className="text-muted-foreground">Vue d'ensemble de votre exploitation avicole</p>
+        <h1 className="text-2xl font-semibold tracking-tight">Tableau de bord</h1>
+        <p className="text-sm text-muted-foreground mt-1 first-letter:uppercase">{aujourdhui}</p>
       </div>
 
       {(alerteMortaliteActive || alerteSoldeBas || summary.alerteDepassementBudget) && (
-        <div className="space-y-2">
+        <div className="rounded-xl bg-card border border-card-border divide-y divide-border">
           {alerteMortaliteActive && (
-            <div className="bg-card shadow-sm px-4 py-3 rounded-xl flex items-start gap-3">
-              <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5 text-destructive" aria-hidden="true" />
-              <div className="flex-1">
-                <p className="font-semibold text-sm">Alerte mortalité — Bande {alerteMortaliteActive.bandeNom}</p>
-                <p className="text-xs mt-0.5 text-muted-foreground">
-                  Taux journalier de {alerteMortaliteActive.tauxJour} % à J{alerteMortaliteActive.ageJours} ({alerteMortaliteActive.date}) — seuil applicable : {alerteMortaliteActive.seuilApplicable} %.
+            <div className="px-4 py-3 flex items-start gap-3">
+              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-destructive" aria-hidden="true" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium">Mortalité au-dessus du seuil — {alerteMortaliteActive.bandeNom}</p>
+                <p className="text-xs mt-0.5 text-muted-foreground tabular-nums">
+                  {alerteMortaliteActive.tauxJour} % sur la journée à J{alerteMortaliteActive.ageJours}, le {alerteMortaliteActive.date}, pour un seuil de {alerteMortaliteActive.seuilApplicable} %
                 </p>
               </div>
             </div>
           )}
           {alerteSoldeBas && (
-            <div className="bg-card shadow-sm px-4 py-3 rounded-xl flex items-center gap-3">
-              <AlertTriangle className="h-5 w-5 shrink-0 text-orange-700" aria-hidden="true" />
-              <p className="font-medium text-sm">
-                Solde caisse bas : {formatFCFA(summary.caisseDisponible)} (seuil {formatFCFA(seuilSoldeCaisse)}).
+            <div className="px-4 py-3 flex items-center gap-3">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
+              <p className="text-sm tabular-nums">
+                <span className="font-medium">Caisse sous le seuil</span>
+                <span className="text-muted-foreground"> — {formatFCFA(summary.caisseDisponible)} pour un seuil de {formatFCFA(seuilSoldeCaisse)}</span>
               </p>
             </div>
           )}
           {summary.alerteDepassementBudget && (
-            <div className="bg-card shadow-sm px-4 py-3 rounded-xl flex items-center gap-3">
-              <AlertTriangle className="h-5 w-5 shrink-0 text-destructive" aria-hidden="true" />
-              <p className="font-medium text-sm">Attention : les dépenses de construction ont dépassé le budget prévu (devis).</p>
+            <div className="px-4 py-3 flex items-center gap-3">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
+              <p className="text-sm">
+                <span className="font-medium">Construction au-delà du devis</span>
+                <span className="text-muted-foreground"> — les dépenses dépassent le budget prévu</span>
+              </p>
             </div>
           )}
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="group hover:shadow-md transition-shadow duration-200">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Caisse disponible</CardTitle>
-            <div className="w-8 h-8 rounded-lg bg-chart-3/10 flex items-center justify-center">
-              <Receipt className="h-4 w-4 text-chart-3" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className={`text-2xl font-bold ${alerteSoldeBas ? "text-orange-700" : "text-foreground"}`}>{formatFCFA(summary.caisseDisponible)}</div>
+      <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardContent className="p-5">
+            <div className="text-sm text-muted-foreground">Caisse disponible</div>
+            <div className={`mt-1 text-2xl font-semibold tabular-nums tracking-tight ${alerteSoldeBas ? "text-warning" : ""}`}>{formatFCFA(summary.caisseDisponible)}</div>
+            <div className="mt-1 text-xs text-muted-foreground tabular-nums">Seuil {formatFCFA(seuilSoldeCaisse)}</div>
           </CardContent>
         </Card>
-
-        <Card className="group hover:shadow-md transition-shadow duration-200">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total investi</CardTitle>
-            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-              <Wallet className="h-4 w-4 text-primary" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-foreground">{formatFCFA(summary.totalFinance)}</div>
-            {totalRembourse > 0 && <p className="text-xs text-muted-foreground mt-1">Remboursé : {formatFCFA(totalRembourse)}</p>}
+        <Card>
+          <CardContent className="p-5">
+            <div className="text-sm text-muted-foreground">Total investi</div>
+            <div className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">{formatFCFA(summary.totalFinance)}</div>
+            <div className="mt-1 text-xs text-muted-foreground tabular-nums">{totalRembourse > 0 ? `${formatFCFA(totalRembourse)} remboursés` : "Rien de remboursé"}</div>
           </CardContent>
         </Card>
-
-        <Card className="group hover:shadow-md transition-shadow duration-200">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Dépenses construction</CardTitle>
-            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-              <Construction className="h-4 w-4 text-primary" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-foreground">{formatFCFA(summary.totalDepenseConstruction)}</div>
-            <p className="text-xs text-muted-foreground mt-1">Sur {formatFCFA(summary.totalDevis)} (devis)</p>
+        <Card>
+          <CardContent className="p-5">
+            <div className="text-sm text-muted-foreground">Dépenses construction</div>
+            <div className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">{formatFCFA(summary.totalDepenseConstruction)}</div>
+            <div className="mt-1 text-xs text-muted-foreground tabular-nums">Sur {formatFCFA(summary.totalDevis)} au devis</div>
           </CardContent>
         </Card>
-
-        <Card className="group hover:shadow-md transition-shadow duration-200">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Bandes actives</CardTitle>
-            <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">
-              <Bird className="h-4 w-4 text-green-700" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-foreground">{summary.bandesActives.length}</div>
-            <p className="text-xs text-muted-foreground mt-1">Sur {summary.nombreBandes} au total</p>
+        <Card>
+          <CardContent className="p-5">
+            <div className="text-sm text-muted-foreground">Bandes actives</div>
+            <div className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">{summary.bandesActives.length}</div>
+            <div className="mt-1 text-xs text-muted-foreground tabular-nums">Sur {summary.nombreBandes} au total</div>
           </CardContent>
         </Card>
       </div>
 
       {prochainesVaccinations.length > 0 && (
-        <Card className="overflow-hidden">
+        <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <div className="w-7 h-7 rounded-md bg-orange-100 flex items-center justify-center">
-                <Syringe className="h-4 w-4 text-orange-700" />
-              </div>
-              Prochaines vaccinations
-            </CardTitle>
+            <CardTitle className="text-base font-semibold">Prochaines vaccinations</CardTitle>
           </CardHeader>
           <CardContent className="pt-0">
-            {/* Liste groupée : lignes séparées par un filet ; le retard se lit au badge et à la date en rouge. */}
-            <div className="divide-y">
+            <div className="divide-y divide-border">
               {prochainesVaccinations.map((v, i) => (
-                <div key={i} className="flex items-center justify-between py-3 text-sm gap-3">
-                  <div className="min-w-0 flex-1">
+                <div key={i} className="flex items-center justify-between py-2.5 text-sm gap-3">
+                  <div className="min-w-0 flex-1 truncate">
                     <span className="font-medium">{v.vaccinNom}</span>
-                    <span className="text-muted-foreground ml-2">({v.bandeNom})</span>
+                    <span className="text-muted-foreground ml-2">{v.bandeNom}</span>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className={`text-xs ${v.enRetard ? "text-destructive font-medium" : "text-muted-foreground"}`}>{v.datePrevue}</span>
-                    {v.enRetard && <span className="text-xs font-semibold text-destructive bg-destructive/10 px-2 py-0.5 rounded-full">En retard</span>}
+                  <div className="flex items-center gap-3 shrink-0">
+                    <span className={`text-xs tabular-nums ${v.enRetard ? "text-destructive" : "text-muted-foreground"}`}>
+                      {v.enRetard ? "En retard · " : ""}{v.datePrevue}
+                    </span>
                     <Button
                       size="sm"
                       variant="outline"
-                      className="h-7 px-2 text-xs gap-1"
+                      className="h-8 px-2.5 text-xs gap-1"
                       onClick={() => markVaccinDone(v.bandeId, v.vaccinId)}
                     >
-                      <Check className="h-3 w-3" /> Fait aujourd'hui
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" /> Fait aujourd'hui
                     </Button>
                   </div>
                 </div>
@@ -223,189 +251,143 @@ export default function Dashboard() {
 
       <SaisieRapide />
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card className="overflow-hidden">
-          <CardHeader className="border-b bg-muted/20">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Bird className="h-5 w-5 text-primary" />
-              Bandes actives — Production
-            </CardTitle>
+      <div className="grid gap-6 lg:grid-cols-3 items-start">
+        <Card className="lg:col-span-2">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base font-semibold">Bandes en cours</CardTitle>
           </CardHeader>
-          <CardContent className="pt-4">
-            <div className="space-y-3">
-              {bandesActives.length > 0 ? (
-                bandesActives.map((bande) => {
-                  const icColor = bande.icStatus === "bon" ? "text-green-700"
-                    : bande.icStatus === "moyen" ? "text-orange-700"
-                    : bande.icStatus === "mauvais" ? "text-red-600"
-                    : "text-muted-foreground";
+          <CardContent className="pt-0">
+            {bandesActives.length > 0 ? (
+              <div className="divide-y divide-border">
+                {bandesActives.map((bande) => {
+                  const icTon = bande.icStatus === "bon" ? "text-success"
+                    : bande.icStatus === "moyen" ? "text-warning"
+                    : bande.icStatus === "mauvais" ? "text-destructive"
+                    : "";
                   return (
-                  <Link key={bande.id} href={`/bandes/${bande.id}`}>
-                    <div className="flex flex-col space-y-2 p-3 bg-muted/20 rounded-lg border border-transparent hover:border-primary/30 hover:bg-primary/5 transition-all duration-200 cursor-pointer group">
-                      <div className="flex justify-between items-center">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="font-semibold truncate">{bande.nom}</span>
-                          {bande.ageActuelJours != null && (
-                            <span className="text-xs bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.5 rounded shrink-0">J{bande.ageActuelJours}</span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <Button
-                            size="sm"
-                            className="h-7 px-2 bg-green-700 hover:bg-green-800 text-white text-xs gap-1"
-                            data-testid={`button-saisir-journee-${bande.id}`}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              setJournalBande(bande);
-                            }}
-                          >
-                            📋 Saisir la journée
-                          </Button>
-                          <span className="text-sm bg-primary/10 text-primary px-2.5 py-0.5 rounded-full font-medium">
-                            {bande.sujetsVivants} sujets
-                          </span>
-                          <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-                        </div>
+                    <div key={bande.id} className="py-4 first:pt-2 last:pb-1 space-y-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <Link href={`/bandes/${bande.id}`} className="group flex items-center gap-2 min-w-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                          <span className="font-semibold truncate group-hover:underline underline-offset-4">{bande.nom}</span>
+                          {bande.ageActuelJours != null && <span className="jour">J{bande.ageActuelJours}</span>}
+                          <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
+                        </Link>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-8 gap-1.5 shrink-0"
+                          data-testid={`button-saisir-journee-${bande.id}`}
+                          onClick={() => setJournalBande(bande)}
+                        >
+                          <ClipboardList className="h-4 w-4" aria-hidden="true" />
+                          Saisir la journée
+                        </Button>
                       </div>
-                      <div className="grid grid-cols-3 gap-2 text-sm">
-                        <div>
-                          <span className="text-muted-foreground text-xs block">Coût prod.</span>
-                          <span className="font-medium">{formatFCFA(bande.coutProduction)}</span>
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground text-xs block">Recettes</span>
-                          <span className="font-medium">{formatFCFA(bande.totalRecettes)}</span>
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground text-xs block">Mortalité</span>
-                          <span className={`font-medium ${bande.tauxMortalite > 5 ? "text-red-600" : "text-green-700"}`}>
-                            {bande.tauxMortalite} %
-                            {bande.mortDernieres24h > 0 && (
-                              <span className="text-xs text-red-600 ml-1">(+{bande.mortDernieres24h}/24h)</span>
-                            )}
-                          </span>
-                        </div>
-                      </div>
-                      {(bande.dernierPoidsMoyen != null || bande.icActuel != null || bande.joursAvantAbattage != null) && (
-                        <div className="grid grid-cols-3 gap-2 text-xs pt-2 border-t border-muted">
-                          <div className="flex items-center gap-1">
-                            <Scale className="h-3 w-3 text-muted-foreground" />
-                            <div>
-                              <span className="text-muted-foreground block">Poids</span>
-                              <span className="font-medium">
-                                {bande.dernierPoidsMoyen != null ? `${Math.round(bande.dernierPoidsMoyen)} g` : "—"}
-                                {bande.gmqGrams != null && <span className="text-muted-foreground ml-1">({bande.gmqGrams}g/j)</span>}
-                              </span>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <Activity className="h-3 w-3 text-muted-foreground" />
-                            <div>
-                              <span className="text-muted-foreground block">IC</span>
-                              <span className={`font-medium ${icColor}`}>
-                                {bande.icActuel != null ? bande.icActuel : "—"}
-                              </span>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <Calendar className="h-3 w-3 text-muted-foreground" />
-                            <div>
-                              <span className="text-muted-foreground block">Abattage</span>
-                              <span className="font-medium">
-                                {bande.joursAvantAbattage != null ? (bande.joursAvantAbattage > 0 ? `J-${bande.joursAvantAbattage}` : "Maintenant") : "—"}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
+
+                      {bande.ageActuelJours != null && (
+                        <LigneDeVie age={bande.ageActuelJours} joursRestants={bande.joursAvantAbattage} />
                       )}
+
+                      <div className="grid grid-cols-3 sm:grid-cols-6 gap-x-4 gap-y-3">
+                        <Chiffre label="Sujets">{bande.sujetsVivants.toLocaleString("fr-FR")}</Chiffre>
+                        <Chiffre label="Mortalité" ton={bande.tauxMortalite > 5 ? "text-destructive" : ""}>
+                          {bande.tauxMortalite} %
+                          {bande.mortDernieres24h > 0 && <span className="text-xs text-destructive ml-1">+{bande.mortDernieres24h} en 24 h</span>}
+                        </Chiffre>
+                        <Chiffre label="Poids">
+                          {bande.dernierPoidsMoyen != null ? `${Math.round(bande.dernierPoidsMoyen)} g` : "—"}
+                          {bande.gmqGrams != null && <span className="text-xs text-muted-foreground ml-1">{bande.gmqGrams} g/j</span>}
+                        </Chiffre>
+                        <Chiffre label="IC" ton={icTon}>{bande.icActuel != null ? bande.icActuel : "—"}</Chiffre>
+                        <Chiffre label="Coût prod.">{formatFCFA(bande.coutProduction)}</Chiffre>
+                        <Chiffre label="Recettes">{formatFCFA(bande.totalRecettes)}</Chiffre>
+                      </div>
                     </div>
-                  </Link>
                   );
-                })
-              ) : (
-                <div className="text-center py-10 text-muted-foreground">
-                  <Bird className="h-10 w-10 mx-auto mb-3 opacity-30" />
-                  <p className="text-sm">Aucune bande active</p>
-                </div>
-              )}
-            </div>
+                })}
+              </div>
+            ) : (
+              <div className="text-center py-10 text-muted-foreground">
+                <Bird className="h-8 w-8 mx-auto mb-3 opacity-40" aria-hidden="true" />
+                <p className="text-sm">Aucune bande en cours</p>
+              </div>
+            )}
           </CardContent>
         </Card>
-        {journalBande && (
-          <JournalDuJour
-            bande={{
-              id: journalBande.id,
-              nom: journalBande.nom,
-              dateDeDepart: journalBande.dateDeDepart,
-              statut: journalBande.statut,
-            }}
-            open={!!journalBande}
-            onOpenChange={(o) => { if (!o) setJournalBande(null); }}
-            onSuccess={() => {
-              queryClient.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey() });
-            }}
-          />
-        )}
 
         <div className="space-y-6">
           {previsions && (
-            <Card className="overflow-hidden">
-              <CardHeader className="pb-3 bg-blue-50/50 border-b border-blue-100">
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <div className="w-7 h-7 rounded-md bg-blue-100 flex items-center justify-center">
-                    <TrendingUp className="h-4 w-4 text-blue-600" />
-                  </div>
-                  Prévisions (prochaine bande)
-                </CardTitle>
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base font-semibold">Prochaine bande</CardTitle>
+                <p className="text-xs text-muted-foreground">Estimé d'après les bandes terminées</p>
               </CardHeader>
-              <CardContent className="pt-4">
-                <div className="grid grid-cols-3 gap-4">
-                  <div>
-                    <span className="text-muted-foreground text-xs block mb-1">Coût estimé</span>
-                    <span className="font-bold text-lg">{formatFCFA(previsions.coutProductionEstime)}</span>
+              <CardContent className="pt-0">
+                <dl className="divide-y divide-border text-sm">
+                  <div className="flex justify-between py-2">
+                    <dt className="text-muted-foreground">Coût de production</dt>
+                    <dd className="font-medium tabular-nums">{formatFCFA(previsions.coutProductionEstime)}</dd>
                   </div>
-                  <div>
-                    <span className="text-muted-foreground text-xs block mb-1">Bénéfice probable</span>
-                    <span className={`font-bold text-lg ${previsions.beneficeProbable >= 0 ? "text-green-700" : "text-red-600"}`}>
-                      {formatFCFA(previsions.beneficeProbable)}
-                    </span>
+                  <div className="flex justify-between py-2">
+                    <dt className="text-muted-foreground">Bénéfice probable</dt>
+                    <dd className={`font-medium tabular-nums ${previsions.beneficeProbable >= 0 ? "text-success" : "text-destructive"}`}>{formatFCFA(previsions.beneficeProbable)}</dd>
                   </div>
-                  <div>
-                    <span className="text-muted-foreground text-xs block mb-1">Durée moyenne</span>
-                    <span className="font-bold text-lg">{previsions.dureeMoyenneJours} j</span>
+                  <div className="flex justify-between py-2">
+                    <dt className="text-muted-foreground">Durée moyenne</dt>
+                    <dd className="font-medium tabular-nums">{previsions.dureeMoyenneJours} jours</dd>
                   </div>
-                </div>
+                </dl>
               </CardContent>
             </Card>
           )}
 
-          <Card className="overflow-hidden">
-            <CardHeader className="border-b bg-muted/20">
-              <CardTitle className="text-base">Dépenses par catégorie (Bandes)</CardTitle>
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base font-semibold">Dépenses des bandes</CardTitle>
+              {depenseTotal > 0 && <p className="text-xs text-muted-foreground tabular-nums">{formatFCFA(depenseTotal)} au total, par catégorie</p>}
             </CardHeader>
-            <CardContent className="pt-4">
-              <div className="h-[250px]">
-                {summary.depensesParCategorie && summary.depensesParCategorie.length > 0 ? (
-                  <Graphique className="h-full" resume={resumeValeurs("Dépenses par catégorie", summary.depensesParCategorie.map((d: any) => ({ nom: d.categorie, valeur: d.montant })), formatFCFA)}>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={summary.depensesParCategorie}>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-                        <XAxis dataKey="categorie" tickLine={false} axisLine={false} tick={{ fill: "hsl(var(--muted-foreground))" }} fontSize={11} />
-                        <YAxis tickLine={false} axisLine={false} tick={{ fill: "hsl(var(--muted-foreground))" }} fontSize={11} tickFormatter={(value) => `${value / 1000}k`} />
-                        <Tooltip formatter={(value: number) => [formatFCFA(value), "Montant"]} cursor={{ fill: "hsl(var(--muted)/0.5)" }} />
-                        <Bar dataKey="montant" fill="hsl(var(--primary))" radius={[6, 6, 0, 0]} />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </Graphique>
-                ) : (
-                  <div className="h-full flex items-center justify-center text-muted-foreground text-sm">Aucune donnée disponible</div>
-                )}
-              </div>
+            <CardContent className="pt-0">
+              {depenses.length > 0 ? (
+                <ul className="space-y-2.5" aria-label="Dépenses par catégorie">
+                  {depenses.map((d, i) => (
+                    <li key={d.categorie} className="space-y-1">
+                      <div className="flex justify-between gap-3 text-sm">
+                        <span className="first-letter:uppercase truncate">{d.categorie === "main_oeuvre" ? "Main-d'œuvre" : d.categorie.replace(/_/g, " ")}</span>
+                        <span className="tabular-nums text-muted-foreground">{formatFCFA(d.montant)}</span>
+                      </div>
+                      <div className="h-1 rounded-full bg-muted overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${i === 0 ? "bg-primary" : "bg-foreground/25"}`}
+                          style={{ width: `${(d.montant / depenseMax) * 100}%` }}
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="py-6 text-center text-sm text-muted-foreground">Aucune dépense enregistrée</p>
+              )}
             </CardContent>
           </Card>
         </div>
       </div>
+
+
+      {journalBande && (
+        <JournalDuJour
+          bande={{
+            id: journalBande.id,
+            nom: journalBande.nom,
+            dateDeDepart: journalBande.dateDeDepart,
+            statut: journalBande.statut,
+          }}
+          open={!!journalBande}
+          onOpenChange={(o) => { if (!o) setJournalBande(null); }}
+          onSuccess={() => {
+            queryClient.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey() });
+          }}
+        />
+      )}
     </div>
   );
 }

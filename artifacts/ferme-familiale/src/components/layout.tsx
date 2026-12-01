@@ -60,7 +60,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 border-3 border-primary/30 border-t-primary rounded-full animate-spin" />
-          <span className="text-sm text-muted-foreground">Chargement...</span>
+          <span className="text-sm text-muted-foreground">Chargement…</span>
         </div>
       </div>
     );
@@ -73,10 +73,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const handleLogout = async () => {
     try {
       await logout.mutateAsync();
-      toast({ title: "A bientot", description: "Vous etes deconnecte." });
+      toast({ title: "Vous êtes déconnecté" });
       setLocation("/login");
     } catch {
-      toast({ title: "Erreur", description: "Impossible de se deconnecter", variant: "destructive" });
+      toast({ title: "Erreur", description: "Impossible de se déconnecter", variant: "destructive" });
     }
   };
 
@@ -111,7 +111,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Button
           variant="outline"
           size="icon"
-          className="bg-white shadow-md"
+          className="bg-card shadow-sm"
           aria-label={isMobileMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
           aria-expanded={isMobileMenuOpen}
           aria-controls="menu-principal"
@@ -131,39 +131,25 @@ export function Layout({ children }: { children: React.ReactNode }) {
         lg:relative lg:translate-x-0 flex flex-col
         ${isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"}
       `}>
-        <div className="p-5 pb-3">
+        <div className="px-4 pt-5 pb-4">
           <div className="flex items-center gap-3">
             <img
               src={logoMbiedou}
               alt="Logo Ferme Mbiedou"
-              className="w-11 h-11 rounded-full object-cover shrink-0"
+              className="w-10 h-10 rounded-full object-cover shrink-0"
             />
-            <div>
-              <p className="text-[1.0625rem] font-semibold tracking-tight leading-tight">
-                {fermeNom}
-              </p>
-              <p className="text-xs text-muted-foreground leading-tight">Gestion avicole</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="mx-3 mb-3 p-3 rounded-xl bg-sidebar-accent">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-sidebar-primary flex items-center justify-center text-sidebar-primary-foreground text-sm font-bold shrink-0">
-              {userInitials}
-            </div>
             <div className="min-w-0">
-              <div className="text-sm font-semibold truncate">{user.nom}</div>
-              <div className="text-xs text-muted-foreground">{roleName}</div>
+              <p className="text-[15px] font-semibold leading-5 truncate">{fermeNom}</p>
+              <p className="text-xs text-muted-foreground leading-4">Gestion avicole</p>
             </div>
           </div>
         </div>
 
-        <nav className="flex-1 px-3 py-1 overflow-y-auto">
+        <nav className="flex-1 px-3 pb-3 overflow-y-auto">
           {filteredGroups.map((group, gi) => (
-            <div key={group.label} className={gi > 0 ? "mt-4" : ""}>
-              <div className="px-3 py-1.5">
-                <span className="text-xs font-semibold text-muted-foreground">{group.label}</span>
+            <div key={group.label} className={gi > 0 ? "mt-5" : ""}>
+              <div className="px-3 pb-1 h-6 flex items-end">
+                <span className="text-xs font-medium text-muted-foreground">{group.label}</span>
               </div>
               <div className="space-y-0.5">
                 {group.items.map((item) => {
@@ -172,14 +158,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   return (
                     <Link key={item.href} href={item.href} aria-current={isActive ? "page" : undefined} onClick={() => setIsMobileMenuOpen(false)}>
                       <div className={`
-                        flex items-center gap-3 px-3 py-2 rounded-lg transition-colors duration-150 cursor-pointer
-                        ${isActive 
-                          ? "bg-sidebar-primary text-sidebar-primary-foreground font-semibold" 
-                          : "text-sidebar-foreground hover:bg-sidebar-accent"}
+                        flex items-center gap-2.5 h-8 px-3 rounded-lg transition-colors duration-150 cursor-pointer
+                        ${isActive
+                          ? "bg-sidebar-accent text-sidebar-foreground font-medium shadow-[inset_0_0_0_1px_hsl(var(--foreground)/0.06)]"
+                          : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"}
                       `}>
-                        {/* Comme une barre latérale Apple : icône dans la couleur d'accent, blanche sur la ligne sélectionnée. */}
-                        <Icon className={`h-[18px] w-[18px] shrink-0 ${isActive ? "" : "text-sidebar-primary"}`} />
-                        <span className="text-[0.8125rem] flex-1">{item.label}</span>
+                        {/* Une seule touche de vert : l'icône de la page ouverte. Les autres restent grises. */}
+                        <Icon className={`h-4 w-4 shrink-0 ${isActive ? "text-sidebar-primary" : "text-muted-foreground"}`} />
+                        <span className="text-[13px] flex-1 truncate">{item.label}</span>
                       </div>
                     </Link>
                   );
@@ -190,20 +176,31 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="p-3 mt-auto border-t border-sidebar-border">
-          <button 
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-destructive hover:bg-sidebar-accent transition-colors duration-150 text-[0.8125rem]"
-            onClick={handleLogout}
-          >
-            <LogOut className="h-[18px] w-[18px]" />
-            Se déconnecter
-          </button>
+          <div className="flex items-center gap-2.5 px-2 h-12">
+            <div className="w-8 h-8 rounded-full bg-sidebar-accent flex items-center justify-center text-xs font-medium text-sidebar-foreground shrink-0">
+              {userInitials}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="text-[13px] font-medium leading-4 truncate">{user.nom}</div>
+              <div className="text-xs text-muted-foreground leading-4">{roleName}</div>
+            </div>
+            <button
+              type="button"
+              className="h-8 w-8 flex items-center justify-center rounded-lg text-muted-foreground hover:text-destructive hover:bg-sidebar-accent transition-colors duration-150"
+              onClick={handleLogout}
+              aria-label="Se déconnecter"
+              title="Se déconnecter"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </aside>
 
       <main id="contenu" tabIndex={-1} className="flex-1 flex flex-col min-w-0 overflow-hidden focus:outline-none">
         <OfflineBanner />
         <div className="flex-1 overflow-y-auto p-4 md:p-8">
-          <div className="max-w-6xl mx-auto">
+          <div className="max-w-[1400px] mx-auto">
             {children}
           </div>
         </div>

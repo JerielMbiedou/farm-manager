@@ -67,10 +67,10 @@ export default function Login() {
       // L'utilisateur est mis en cache tout de suite : la garde du tableau de
       // bord le voit sans attendre une nouvelle vérification.
       queryClient.setQueryData(getGetMeQueryKey(), reponse.user);
-      toast({ title: "Connexion reussie", description: "Bienvenue dans l'espace de gestion." });
+      toast({ title: "Connexion réussie" });
       setLocation("/dashboard");
     } catch {
-      toast({ title: "Erreur de connexion", description: "Verifiez vos identifiants.", variant: "destructive" });
+      toast({ title: "Erreur de connexion", description: "Verifiez vos identifiants", variant: "destructive" });
     }
   }
 
@@ -85,17 +85,17 @@ export default function Login() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Erreur");
-      toast({ title: "Compte cree", description: "Vous pouvez maintenant vous connecter." });
+      toast({ title: "Compte cree", description: "Vous pouvez maintenant vous connecter" });
       setIsRegistering(false);
       form.reset({ username: values.username, password: "" });
       registerForm.reset();
     } catch (e: any) {
-      toast({ title: "Erreur", description: e.message || "Impossible de creer le compte.", variant: "destructive" });
+      toast({ title: "Erreur", description: e.message || "Impossible de créer le compte", variant: "destructive" });
     }
   }
 
   if (isUserLoading || user) {
-    return <div className="min-h-screen flex items-center justify-center bg-background text-primary">Chargement...</div>;
+    return <div className="min-h-screen flex items-center justify-center bg-background text-primary">Chargement…</div>;
   }
 
   return (
@@ -106,58 +106,41 @@ export default function Login() {
           alt="Ferme avicole"
           className="absolute inset-0 w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-black/20" />
+        <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/70 to-black/0" />
         <div className="relative z-10 flex flex-col justify-end p-12 text-white">
-          <div className="max-w-lg">
+          <div className="max-w-md">
             <img
               src={logoMbiedou}
               alt="Logo Ferme Mbiedou"
-              className="w-20 h-20 rounded-full object-cover mb-5 shadow-lg ring-2 ring-white/40"
+              className="w-16 h-16 rounded-full object-cover mb-6"
             />
-            <h1 className="text-5xl font-bold tracking-tight leading-tight mb-4">
+            <h1 className="text-4xl font-semibold tracking-tight leading-tight mb-3">
               Ferme Mbiedou
             </h1>
-            <p className="text-xl text-white/80 leading-relaxed mb-2">
-              Plateforme de gestion avicole
+            <p className="text-base text-white/80 leading-relaxed">
+              Les bandes de poulets, la caisse, les apports et les chantiers de la ferme, tenus au jour le jour.
             </p>
-            <p className="text-base text-white/60 leading-relaxed">
-              Suivez vos bandes de poulets, vos depenses de construction, vos investissements et la rentabilite de votre exploitation.
-            </p>
-            <div className="flex gap-6 mt-8 pt-8 border-t border-white/20">
-              <div>
-                <div className="text-2xl font-bold">100%</div>
-                <div className="text-sm text-white/60">Suivi en temps reel</div>
-              </div>
-              <div>
-                <div className="text-2xl font-bold">PDF</div>
-                <div className="text-sm text-white/60">Rapports detailles</div>
-              </div>
-              <div>
-                <div className="text-2xl font-bold">Multi</div>
-                <div className="text-sm text-white/60">Utilisateurs</div>
-              </div>
-            </div>
           </div>
         </div>
       </div>
 
-      <div className="flex-1 flex flex-col items-center justify-center p-6 sm:p-8 bg-[#FAFAF7]">
+      <div className="flex-1 flex flex-col items-center justify-center p-6 sm:p-8 bg-background">
         <div className="w-full max-w-[420px]">
           <div className="lg:hidden mb-10 text-center">
             <img
               src={logoMbiedou}
               alt="Logo Ferme Mbiedou"
-              className="w-24 h-24 mx-auto mb-3 rounded-full object-cover shadow-md"
+              className="w-16 h-16 mx-auto mb-3 rounded-full object-cover"
             />
-            <h1 className="text-3xl font-bold text-foreground">Ferme Mbiedou</h1>
-            <p className="text-muted-foreground mt-1">Plateforme de gestion avicole</p>
+            <h1 className="text-2xl font-semibold text-foreground">Ferme Mbiedou</h1>
+            <p className="text-muted-foreground mt-1">Gestion avicole</p>
           </div>
 
           {!isRegistering ? (
             <div className="space-y-6">
               <div>
-                <h2 className="text-2xl font-bold text-foreground">Bon retour</h2>
-                <p className="text-muted-foreground mt-1">Connectez-vous a votre espace de gestion</p>
+                <h2 className="text-2xl font-semibold text-foreground">Connexion</h2>
+                <p className="text-muted-foreground mt-1">Espace de gestion de la ferme</p>
               </div>
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
@@ -167,7 +150,7 @@ export default function Login() {
                       <FormControl>
                         <div className="relative">
                           <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                          <Input placeholder="Votre identifiant" className="pl-10 h-11 bg-white border-border/80" {...field} />
+                          <Input className="pl-10 h-11 bg-white border-border/80" {...field} />
                         </div>
                       </FormControl>
                       <FormMessage />
@@ -179,27 +162,27 @@ export default function Login() {
                       <FormControl>
                         <div className="relative">
                           <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                          <Input type="password" placeholder="Votre mot de passe" className="pl-10 h-11 bg-white border-border/80" {...field} />
+                          <Input type="password" className="pl-10 h-11 bg-white border-border/80" {...field} />
                         </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )} />
-                  <Button type="submit" className="w-full h-11 text-base font-semibold gap-2" disabled={loginMutation.isPending}>
-                    {loginMutation.isPending ? "Connexion en cours..." : (
+                  <Button type="submit" className="w-full h-11 text-base font-medium gap-2" disabled={loginMutation.isPending}>
+                    {loginMutation.isPending ? "Connexion en cours…" : (
                       <>Se connecter <ArrowRight className="h-4 w-4" /></>
                     )}
                   </Button>
                 </form>
               </Form>
-              <p className="text-center text-xs text-muted-foreground/70 mt-2">
+              <p className="text-center text-xs text-muted-foreground mt-2">
                 La création de compte est réservée à l'administrateur. Contactez-le pour obtenir vos identifiants.
               </p>
             </div>
           ) : (
             <div className="space-y-6">
               <div>
-                <h2 className="text-2xl font-bold text-foreground">Creer un compte</h2>
+                <h2 className="text-2xl font-semibold text-foreground">Créer un compte</h2>
                 <p className="text-muted-foreground mt-1">Votre compte sera en lecture seule par defaut</p>
               </div>
               <Form {...registerForm}>
@@ -233,7 +216,7 @@ export default function Login() {
                     </FormItem>
                   )} />
                   <Button type="submit" className="w-full h-11 text-base font-semibold">
-                    Creer mon compte
+                    Créer mon compte
                   </Button>
                 </form>
               </Form>

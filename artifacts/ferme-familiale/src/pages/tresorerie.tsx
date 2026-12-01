@@ -16,6 +16,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { legendeLisible } from "@/lib/chart-legende";
 import HistoriqueCaisse from "@/pages/historique-caisse";
 import { useOngletUrl } from "@/lib/onglet-url";
+import { SERIES, VERT, NEUTRE } from "@/lib/palette";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -39,13 +40,13 @@ function StatCard({
 }) {
   const colorMap: Record<string, string> = {
     primary: "bg-primary/10 text-primary",
-    green: "bg-green-100 text-green-800",
-    red: "bg-red-100 text-red-700",
-    orange: "bg-orange-100 text-orange-700",
-    blue: "bg-blue-100 text-blue-700",
-    purple: "bg-purple-100 text-purple-700",
+    green: "bg-success/10 text-success",
+    red: "bg-destructive/10 text-destructive",
+    orange: "bg-warning/10 text-warning",
+    blue: "bg-muted text-muted-foreground",
+    purple: "bg-muted text-muted-foreground",
   };
-  const trendColor = trend === "up" ? "text-green-700" : trend === "down" ? "text-red-600" : "text-muted-foreground";
+  const trendColor = trend === "up" ? "text-success" : trend === "down" ? "text-destructive" : "text-muted-foreground";
   return (
     <Card className="hover:shadow-md transition-shadow">
       <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -55,7 +56,7 @@ function StatCard({
         </div>
       </CardHeader>
       <CardContent>
-        <div className={`text-2xl font-bold ${trendColor}`}>{value}</div>
+        <div className={`text-2xl font-semibold ${trendColor}`}>{value}</div>
         {sub && <p className="text-xs text-muted-foreground mt-1">{sub}</p>}
       </CardContent>
     </Card>
@@ -68,15 +69,15 @@ function FlowRow({ label, montant, type, sub }: { label: string; montant: number
   return (
     <div className={`flex items-center justify-between py-3 px-4 rounded-lg ${isTotal ? "bg-primary/5 border border-primary/20" : "hover:bg-muted/30"}`}>
       <div className="flex items-center gap-3">
-        <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${isTotal ? "bg-primary/10" : isEntree ? "bg-green-100" : "bg-red-100"}`}>
-          {isTotal ? <Wallet className="h-3.5 w-3.5 text-primary" /> : isEntree ? <ArrowUpRight className="h-3.5 w-3.5 text-green-700" /> : <ArrowDownRight className="h-3.5 w-3.5 text-red-600" />}
+        <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${isTotal ? "bg-primary/10" : isEntree ? "bg-success/10" : "bg-destructive/10"}`}>
+          {isTotal ? <Wallet className="h-3.5 w-3.5 text-primary" /> : isEntree ? <ArrowUpRight className="h-3.5 w-3.5 text-success" /> : <ArrowDownRight className="h-3.5 w-3.5 text-destructive" />}
         </div>
         <div>
           <div className={`text-sm font-medium ${isTotal ? "text-primary font-semibold" : ""}`}>{label}</div>
           {sub && <div className="text-xs text-muted-foreground">{sub}</div>}
         </div>
       </div>
-      <div className={`text-sm font-bold ${isTotal ? "text-primary text-base" : isEntree ? "text-green-700" : "text-red-600"}`}>
+      <div className={`text-sm font-semibold ${isTotal ? "text-primary text-base" : isEntree ? "text-success" : "text-destructive"}`}>
         {isEntree ? "+" : isTotal ? "" : "−"}{formatFCFA(Math.abs(montant))}
       </div>
     </div>
@@ -94,7 +95,7 @@ export default function Finances() {
   if (isLoading) return (
     <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3">
       <div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" />
-      <span className="text-sm text-muted-foreground">Chargement des données financières...</span>
+      <span className="text-sm text-muted-foreground">Chargement des données financières…</span>
     </div>
   );
 
@@ -112,7 +113,7 @@ export default function Finances() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight mb-1">Trésorerie</h1>
+        <h1 className="text-2xl font-semibold tracking-tight mb-1">Trésorerie</h1>
         <p className="text-muted-foreground">Trésorerie, amortissement et rentabilité de l'exploitation</p>
       </div>
 
@@ -164,7 +165,7 @@ export default function Finances() {
             <Card>
               <CardHeader className="pb-3 border-b">
                 <CardTitle className="text-base flex items-center gap-2">
-                  <ArrowUpRight className="h-5 w-5 text-green-700" />
+                  <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
                   Entrées de trésorerie
                 </CardTitle>
               </CardHeader>
@@ -180,7 +181,7 @@ export default function Finances() {
             <Card>
               <CardHeader className="pb-3 border-b">
                 <CardTitle className="text-base flex items-center gap-2">
-                  <ArrowDownRight className="h-5 w-5 text-red-600" />
+                  <ArrowDownRight className="h-5 w-5 text-destructive" />
                   Sorties de trésorerie
                 </CardTitle>
               </CardHeader>
@@ -201,19 +202,19 @@ export default function Finances() {
             </Card>
           </div>
 
-          <Card className={`border-2 ${soldePositif ? "border-green-200 bg-green-50/30" : "border-red-200 bg-red-50/30"}`}>
+          <Card className={`border-2 ${soldePositif ? "border-success/25 bg-success/10" : "border-destructive/25 bg-destructive/10"}`}>
             <CardContent className="flex items-center justify-between p-6">
               <div>
                 <p className="text-sm text-muted-foreground mb-1">Solde net en caisse (aujourd'hui)</p>
-                <div className={`text-4xl font-bold ${soldePositif ? "text-green-700" : "text-red-700"}`}>
+                <div className={`text-4xl font-semibold ${soldePositif ? "text-success" : "text-destructive"}`}>
                   {formatFCFA(f.soldeCourant)}
                 </div>
                 <p className="text-sm text-muted-foreground mt-2">
                   = Investissements + Recettes ventes − Construction − Production − Frais vente{f.totalRembourse > 0 ? " − Remboursements" : ""}
                 </p>
               </div>
-              <div className={`w-16 h-16 rounded-full flex items-center justify-center ${soldePositif ? "bg-green-100" : "bg-red-100"}`}>
-                {soldePositif ? <TrendingUp className="h-8 w-8 text-green-700" /> : <TrendingDown className="h-8 w-8 text-red-600" />}
+              <div className={`w-16 h-16 rounded-full flex items-center justify-center ${soldePositif ? "bg-success/10" : "bg-destructive/10"}`}>
+                {soldePositif ? <TrendingUp className="h-8 w-8 text-success" /> : <TrendingDown className="h-8 w-8 text-destructive" />}
               </div>
             </CardContent>
           </Card>
@@ -222,7 +223,7 @@ export default function Finances() {
             <Card>
               <CardHeader className="border-b">
                 <CardTitle className="text-base flex items-center gap-2">
-                  <BarChart3 className="h-5 w-5 text-blue-600" />
+                  <BarChart3 className="h-5 w-5 text-muted-foreground" />
                   Évolution mensuelle de la trésorerie
                 </CardTitle>
               </CardHeader>
@@ -236,9 +237,9 @@ export default function Finances() {
                       <YAxis tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} tick={{ fontSize: 11 }} />
                       <Tooltip formatter={(v: number) => formatFCFA(v)} />
                       <Legend formatter={legendeLisible} wrapperStyle={{ fontSize: 12 }} />
-                      <Line type="monotone" dataKey="entrees" name="Entrées" legendType="plainline" stroke="#16a34a" strokeWidth={2} dot={{ r: 3 }} />
-                      <Line type="monotone" dataKey="sorties" name="Sorties" legendType="plainline" stroke="#dc2626" strokeDasharray="6 4" strokeWidth={2} dot={{ r: 3 }} />
-                      <Line type="monotone" dataKey="soldeFinal" name="Solde cumulé" legendType="plainline" stroke="#2563eb" strokeWidth={3} dot={{ r: 4 }} />
+                      <Line type="monotone" dataKey="entrees" name="Entrées" legendType="plainline" stroke="#AEAEB2" strokeWidth={1.5} dot={{ r: 3 }} />
+                      <Line type="monotone" dataKey="sorties" name="Sorties" legendType="plainline" stroke="#636366" strokeDasharray="4 4" strokeWidth={1.5} dot={{ r: 3 }} />
+                      <Line type="monotone" dataKey="soldeFinal" name="Solde cumulé" legendType="plainline" stroke={VERT} strokeWidth={2.5} dot={{ r: 3 }} />
                     </LineChart>
                   </ResponsiveContainer>
                 </Graphique>
@@ -267,13 +268,13 @@ export default function Finances() {
                       {f.bandesDetails.map((b: any) => (
                         <TableRow key={b.id} className="hover:bg-muted/10">
                           <TableCell className="font-medium">{b.nom}</TableCell>
-                          <TableCell className="text-right text-red-600">{formatFCFA(b.coutProduction)}</TableCell>
-                          <TableCell className="text-right text-green-700">{formatFCFA(b.totalRecettes)}</TableCell>
-                          <TableCell className={`text-right font-bold ${b.beneficeNet >= 0 ? "text-green-700" : "text-red-600"}`}>
+                          <TableCell className="text-right text-destructive">{formatFCFA(b.coutProduction)}</TableCell>
+                          <TableCell className="text-right text-success">{formatFCFA(b.totalRecettes)}</TableCell>
+                          <TableCell className={`text-right font-semibold ${b.beneficeNet >= 0 ? "text-success" : "text-destructive"}`}>
                             {b.beneficeNet >= 0 ? "+" : ""}{formatFCFA(b.beneficeNet)}
                           </TableCell>
                           <TableCell className="text-right">
-                            <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${b.statut === "active" ? "bg-green-100 text-green-800" : "bg-muted text-muted-foreground"}`}>
+                            <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${b.statut === "active" ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"}`}>
                               {b.statut === "active" ? "Active" : "Terminée"}
                             </span>
                           </TableCell>
@@ -292,7 +293,7 @@ export default function Finances() {
           <Card>
             <CardHeader className="border-b">
               <CardTitle className="text-base flex items-center gap-2">
-                <Building2 className="h-5 w-5 text-orange-700" />
+                <Building2 className="h-4 w-4 text-muted-foreground" />
                 Récupération de l'investissement construction
               </CardTitle>
             </CardHeader>
@@ -302,9 +303,9 @@ export default function Finances() {
                   <span className="text-muted-foreground">Montant récupéré via les bandes</span>
                   <span className="font-semibold">{formatFCFA(f.totalAmorti)} / {formatFCFA(f.totalConstruction)}</span>
                 </div>
-                <div className="relative h-5 rounded-full bg-muted overflow-hidden">
+                <div className="relative h-2 rounded-full bg-muted overflow-hidden">
                   <div
-                    className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-orange-400 to-orange-600 transition-all duration-500"
+                    className="absolute inset-y-0 left-0 rounded-full bg-primary"
                     style={{ width: `${Math.min(100, f.progressionAmortissement)}%` }}
                   />
                 </div>
@@ -315,25 +316,25 @@ export default function Finances() {
               </div>
 
               <div className="grid gap-4 sm:grid-cols-3">
-                <div className="p-4 rounded-xl border bg-orange-50/50 border-orange-100 text-center">
+                <div className="p-4 rounded-xl border bg-warning/10 border-warning/25 text-center">
                   <div className="text-xs text-muted-foreground mb-1">Investi en construction</div>
-                  <div className="text-xl font-bold text-orange-700">{formatFCFA(f.totalConstruction)}</div>
+                  <div className="text-xl font-semibold text-warning">{formatFCFA(f.totalConstruction)}</div>
                 </div>
-                <div className="p-4 rounded-xl border bg-green-50/50 border-green-100 text-center">
+                <div className="p-4 rounded-xl border bg-success/10 border-success/25 text-center">
                   <div className="text-xs text-muted-foreground mb-1">Récupéré ({f.bandesDetails?.length || 0} bandes)</div>
-                  <div className="text-xl font-bold text-green-700">{formatFCFA(f.totalAmorti)}</div>
+                  <div className="text-xl font-semibold text-success">{formatFCFA(f.totalAmorti)}</div>
                   <div className="text-xs text-muted-foreground">moy. {formatFCFA(f.moyenneAmortissementParBande)}/bande</div>
                 </div>
                 <div className="p-4 rounded-xl border bg-muted/30 text-center">
                   <div className="text-xs text-muted-foreground mb-1">Reste à récupérer</div>
-                  <div className="text-xl font-bold">{formatFCFA(f.resteAAmortir)}</div>
+                  <div className="text-xl font-semibold">{formatFCFA(f.resteAAmortir)}</div>
                   {f.bandesRestantesEstimees !== null && (
                     <div className="text-xs text-muted-foreground">≈ {f.bandesRestantesEstimees} bandes supplémentaires</div>
                   )}
                 </div>
               </div>
 
-              <div className="p-4 rounded-lg bg-blue-50/50 border border-blue-100 flex items-start gap-3 text-sm text-blue-800">
+              <div className="p-4 rounded-lg bg-muted border border-border flex items-start gap-3 text-sm text-foreground">
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                 <p>
                   Les charges fixes de chaque bande (dépréciation matériel, imprévus, loyer) contribuent progressivement à rembourser le coût de construction.
@@ -372,18 +373,18 @@ export default function Finances() {
         {/* ─── TAB 3 : ROI & PROJECTIONS ─── */}
         <TabsContent value="roi" className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Card className={`border-2 ${roiPositif ? "border-green-200" : "border-red-200"}`}>
+            <Card className={`border-2 ${roiPositif ? "border-success/25" : "border-destructive/25"}`}>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm text-muted-foreground">ROI global de l'exploitation</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className={`text-5xl font-bold ${roiPositif ? "text-green-700" : "text-red-600"}`}>
+                <div className={`text-5xl font-semibold ${roiPositif ? "text-success" : "text-destructive"}`}>
                   {f.roiGlobal > 0 ? "+" : ""}{f.roiGlobal}%
                 </div>
                 <p className="text-xs text-muted-foreground mt-2">
                   (Recettes − Toutes dépenses) ÷ Capital investi × 100
                 </p>
-                <div className={`mt-3 text-sm font-medium ${roiPositif ? "text-green-700" : "text-red-600"}`}>
+                <div className={`mt-3 text-sm font-medium ${roiPositif ? "text-success" : "text-destructive"}`}>
                   {roiPositif ? `Gain net de ${formatFCFA(f.pertesOuGains)} sur l'investissement total` : `Déficit de ${formatFCFA(Math.abs(f.pertesOuGains))} à ce stade`}
                 </div>
               </CardContent>
@@ -409,15 +410,15 @@ export default function Finances() {
                           <TableCell className="text-sm font-medium">
                             <div className="flex items-center gap-1.5">
                               {b.statut === "active"
-                                ? <Clock className="h-3.5 w-3.5 text-blue-500" />
-                                : b.beneficeNet >= 0 ? <CheckCircle2 className="h-3.5 w-3.5 text-green-700" /> : <AlertCircle className="h-3.5 w-3.5 text-red-500" />}
+                                ? <Clock className="h-3.5 w-3.5 text-muted-foreground" />
+                                : b.beneficeNet >= 0 ? <CheckCircle2 className="h-3.5 w-3.5 text-success" /> : <AlertCircle className="h-3.5 w-3.5 text-destructive" />}
                               {b.nom}
                             </div>
                           </TableCell>
-                          <TableCell className={`text-right font-bold text-sm ${b.roiBande >= 0 ? "text-green-700" : "text-red-600"}`}>
+                          <TableCell className={`text-right font-semibold text-sm ${b.roiBande >= 0 ? "text-success" : "text-destructive"}`}>
                             {b.roiBande >= 0 ? "+" : ""}{b.roiBande}%
                           </TableCell>
-                          <TableCell className={`text-right text-sm ${b.beneficeNet >= 0 ? "text-green-700" : "text-red-600"}`}>
+                          <TableCell className={`text-right text-sm ${b.beneficeNet >= 0 ? "text-success" : "text-destructive"}`}>
                             {b.beneficeNet >= 0 ? "+" : ""}{formatFCFA(b.beneficeNet)}
                           </TableCell>
                         </TableRow>
@@ -432,7 +433,7 @@ export default function Finances() {
           {f.projectionsBandesActives?.length > 0 && (
             <div className="space-y-4">
               <h3 className="text-lg font-semibold flex items-center gap-2">
-                <Bird className="h-5 w-5 text-primary" /> Projections — Bandes en cours
+                <Bird className="h-4 w-4 text-muted-foreground" /> Projections — Bandes en cours
               </h3>
               {f.projectionsBandesActives.map((b: any) => (
                 <Card key={b.id}>
@@ -447,27 +448,27 @@ export default function Finances() {
                   <CardContent>
                     {b.hypothese === "pas_de_vente_encore" ? (
                       <div className="flex items-center gap-2 text-sm text-muted-foreground py-2">
-                        <AlertCircle className="h-4 w-4 text-orange-700" />
+                        <AlertCircle className="h-4 w-4 text-warning" />
                         Aucune vente enregistrée — impossible de projeter un prix de vente. Enregistre une première vente pour activer les projections.
                       </div>
                     ) : (
                       <div className="grid gap-4 sm:grid-cols-4">
                         <div className="p-3 rounded-lg bg-muted/30">
                           <div className="text-xs text-muted-foreground mb-1">Recettes actuelles</div>
-                          <div className="font-bold text-green-700">{formatFCFA(b.totalRecettes)}</div>
+                          <div className="font-semibold text-success">{formatFCFA(b.totalRecettes)}</div>
                         </div>
-                        <div className="p-3 rounded-lg bg-blue-50 border border-blue-100">
+                        <div className="p-3 rounded-lg bg-muted border border-border">
                           <div className="text-xs text-muted-foreground mb-1">Recettes estimées (total)</div>
-                          <div className="font-bold text-blue-700">{formatFCFA(b.recettesEstimees)}</div>
+                          <div className="font-semibold text-muted-foreground">{formatFCFA(b.recettesEstimees)}</div>
                           <div className="text-xs text-muted-foreground">si vente à {formatFCFA(b.prixVenteMoyenUtilise)}/sujet</div>
                         </div>
                         <div className="p-3 rounded-lg bg-muted/30">
                           <div className="text-xs text-muted-foreground mb-1">Coût de production</div>
-                          <div className="font-bold text-red-600">{formatFCFA(b.coutProduction)}</div>
+                          <div className="font-semibold text-destructive">{formatFCFA(b.coutProduction)}</div>
                         </div>
-                        <div className={`p-3 rounded-lg border ${b.beneficeEstime >= 0 ? "bg-green-50 border-green-200" : "bg-red-50 border-red-200"}`}>
+                        <div className={`p-3 rounded-lg border ${b.beneficeEstime >= 0 ? "bg-success/10 border-success/25" : "bg-destructive/10 border-destructive/25"}`}>
                           <div className="text-xs text-muted-foreground mb-1">Bénéfice estimé</div>
-                          <div className={`font-bold ${b.beneficeEstime >= 0 ? "text-green-700" : "text-red-600"}`}>
+                          <div className={`font-semibold ${b.beneficeEstime >= 0 ? "text-success" : "text-destructive"}`}>
                             {b.beneficeEstime >= 0 ? "+" : ""}{formatFCFA(b.beneficeEstime)}
                           </div>
                         </div>

@@ -36,7 +36,7 @@ export default function ActivityLog() {
     queryFn: () => fetchActivityPage(page, pageSize),
   });
 
-  if (isLoading) return <div className="min-h-[50vh] flex items-center justify-center text-muted-foreground">Chargement...</div>;
+  if (isLoading) return <div className="min-h-[50vh] flex items-center justify-center text-muted-foreground">Chargement…</div>;
   if (error) return <div className="text-destructive p-4">Erreur de chargement du journal d'activité.</div>;
 
   const items = data?.items ?? [];
@@ -45,7 +45,7 @@ export default function ActivityLog() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">Journal d'activité</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Journal d'activité</h1>
         <p className="text-muted-foreground mt-1">Historique des actions effectuées sur la plateforme</p>
       </div>
 

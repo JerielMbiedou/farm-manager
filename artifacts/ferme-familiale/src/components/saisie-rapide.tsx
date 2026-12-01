@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { ClipboardList, Loader2, Check } from "lucide-react";
+import { Loader2, Check } from "lucide-react";
 import { offlineFetch } from "@/lib/offline-fetch";
 
 interface DayEntry {
@@ -119,7 +119,7 @@ export default function SaisieRapide() {
       setEntries(prev => ({ ...prev, [bande.id]: { ...getEntry(bande.id), saving: false } }));
     } else if (queuedCount > 0) {
       // BLOC 10 — au moins une saisie a été mise en file pour synchro ultérieure
-      toast({ title: `Hors-ligne : ${queuedCount} saisie(s) enregistrée(s) localement`, description: "Synchronisation automatique au retour de connexion." });
+      toast({ title: `Hors-ligne : ${queuedCount} saisie(s) enregistrée(s) localement`, description: "Synchronisation automatique au retour de connexion" });
       setEntries(prev => ({ ...prev, [bande.id]: { mortalite: "", alimentKg: "", eauLitres: "", saving: false, saved: true } }));
     } else {
       toast({ title: `Données J${ageJours} enregistrées pour ${bande.nom}` });
@@ -132,11 +132,8 @@ export default function SaisieRapide() {
 
   return (
     <Card className="overflow-hidden">
-      <CardHeader className="border-b bg-muted/20 pb-3">
-        <CardTitle className="flex items-center gap-2 text-base">
-          <div className="w-7 h-7 rounded-md bg-primary/10 flex items-center justify-center">
-            <ClipboardList className="h-4 w-4 text-primary" />
-          </div>
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-baseline gap-2 text-base font-semibold">
           Saisie rapide du jour
           <span className="text-xs font-normal text-muted-foreground ml-1">
             {new Date(today).toLocaleDateString('fr-FR', { weekday: 'long', day: '2-digit', month: 'long' })}
@@ -160,7 +157,7 @@ export default function SaisieRapide() {
               <div key={bande.id} className="grid grid-cols-1 sm:grid-cols-[1fr_80px_80px_80px_80px] gap-2 items-center p-2 rounded-lg bg-muted/20 border">
                 <div>
                   <span className="font-medium text-sm">{bande.nom}</span>
-                  <span className="text-xs text-muted-foreground ml-2">J{ageJours} · {(bande.sujetsDepart - bande.nombreDeces)} sujets</span>
+                  <span className="jour ml-2">J{ageJours}</span><span className="text-xs text-muted-foreground ml-2">{(bande.sujetsDepart - bande.nombreDeces)} sujets</span>
                 </div>
                 <Input
                   type="number" min="0" placeholder="Décès"
@@ -189,7 +186,7 @@ export default function SaisieRapide() {
                   disabled={entry.saving}
                   onClick={() => save(bande)}
                 >
-                  {entry.saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : entry.saved ? <Check className="h-3.5 w-3.5 text-green-700" /> : "Enregistrer"}
+                  {entry.saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : entry.saved ? <Check className="h-3.5 w-3.5 text-success" /> : "Enregistrer"}
                 </Button>
               </div>
             );

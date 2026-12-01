@@ -53,7 +53,7 @@ export default function HistoriqueCaisse({ enOnglet = false }: { enOnglet?: bool
   const start = (safePage - 1) * pageSize;
   const paginated = sorted.slice(start, start + pageSize);
 
-  if (isLoading) return <div className="min-h-[50vh] flex items-center justify-center text-muted-foreground">Chargement...</div>;
+  if (isLoading) return <div className="min-h-[50vh] flex items-center justify-center text-muted-foreground">Chargement…</div>;
   if (!data) return <div className="text-destructive">Erreur de chargement</div>;
 
   const categories: string[] = Array.from(new Set(allEntries.map(e => e.categorie))).filter(Boolean) as string[];
@@ -62,7 +62,7 @@ export default function HistoriqueCaisse({ enOnglet = false }: { enOnglet?: bool
     <div className="space-y-6">
       {!enOnglet && (
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Historique de caisse</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Historique de caisse</h1>
           <p className="text-muted-foreground mt-1">Journal complet des mouvements financiers</p>
         </div>
       )}
@@ -70,10 +70,10 @@ export default function HistoriqueCaisse({ enOnglet = false }: { enOnglet?: bool
       <Card className=" shadow-sm">
         <CardHeader className="flex flex-row items-center justify-between pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground">Solde courant</CardTitle>
-          <Wallet className="h-4 w-4 text-primary" />
+          <Wallet className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className={`text-3xl font-bold ${data.soldeCourant >= 0 ? "text-green-700" : "text-red-600"}`}>
+          <div className={`text-3xl font-semibold ${data.soldeCourant >= 0 ? "text-success" : "text-destructive"}`}>
             {formatFCFA(data.soldeCourant)}
           </div>
         </CardContent>
@@ -110,17 +110,17 @@ export default function HistoriqueCaisse({ enOnglet = false }: { enOnglet?: bool
                 <TableRow key={start + i} data-testid={`caisse-row-${start + i}`}>
                   <TableCell>{e.date}</TableCell>
                   <TableCell>
-                    <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded ${e.type === "entree" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>
+                    <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded ${e.type === "entree" ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>
                       {e.type === "entree" ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
                       {e.type === "entree" ? "Entrée" : "Sortie"}
                     </span>
                   </TableCell>
                   <TableCell>{e.categorie}</TableCell>
                   <TableCell>{e.designation}</TableCell>
-                  <TableCell className={`text-right font-medium ${e.type === "entree" ? "text-green-700" : "text-red-600"}`}>
+                  <TableCell className={`text-right font-medium ${e.type === "entree" ? "text-success" : "text-destructive"}`}>
                     {e.type === "entree" ? "+" : "-"}{formatFCFA(e.montant)}
                   </TableCell>
-                  <TableCell className={`text-right font-medium ${e.soldeApres >= 0 ? "" : "text-red-600"}`}>
+                  <TableCell className={`text-right font-medium ${e.soldeApres >= 0 ? "" : "text-destructive"}`}>
                     {formatFCFA(e.soldeApres)}
                   </TableCell>
                 </TableRow>

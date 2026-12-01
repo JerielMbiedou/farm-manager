@@ -26,14 +26,14 @@ type UserInfo = {
 };
 
 const ROLES = [
-  { value: "admin", label: "Administrateur", color: "bg-red-100 text-red-800 border-red-200" },
-  { value: "gestionnaire", label: "Gestionnaire", color: "bg-blue-100 text-blue-800 border-blue-200" },
-  { value: "investisseur", label: "Investisseur", color: "bg-green-100 text-green-800 border-green-200" },
-  { value: "lecteur", label: "Lecteur", color: "bg-gray-100 text-gray-800 border-gray-200" },
+  { value: "admin", label: "Administrateur", color: "bg-destructive/10 text-destructive border-destructive/25" },
+  { value: "gestionnaire", label: "Gestionnaire", color: "bg-muted text-foreground border-border" },
+  { value: "investisseur", label: "Investisseur", color: "bg-success/10 text-success border-success/25" },
+  { value: "lecteur", label: "Lecteur", color: "bg-muted text-foreground border-border" },
 ];
 
 function getRoleInfo(role: string) {
-  return ROLES.find(r => r.value === role) || { value: role, label: role, color: "bg-gray-100 text-gray-800 border-gray-200" };
+  return ROLES.find(r => r.value === role) || { value: role, label: role, color: "bg-muted text-foreground border-border" };
 }
 
 export default function Utilisateurs() {
@@ -86,7 +86,7 @@ export default function Utilisateurs() {
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.nom.trim() || form.username.trim().length < 3 || form.password.length < 6) {
-      toast({ title: "Champs invalides", description: "Nom requis, identifiant ≥ 3 caractères, mot de passe ≥ 6 caractères.", variant: "destructive" });
+      toast({ title: "Champs invalides", description: "Nom requis, identifiant ≥ 3 caractères, mot de passe ≥ 6 caractères", variant: "destructive" });
       return;
     }
     setCreating(true);
@@ -132,13 +132,13 @@ export default function Utilisateurs() {
     }
   };
 
-  if (loading) return <div className="flex items-center justify-center h-64 text-muted-foreground">Chargement...</div>;
+  if (loading) return <div className="flex items-center justify-center h-64 text-muted-foreground">Chargement…</div>;
 
   return (
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Gestion des utilisateurs</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Gestion des utilisateurs</h1>
           <p className="text-muted-foreground mt-1">Gérez les comptes et les droits d'accès</p>
         </div>
         {currentUser?.role === "admin" && (
@@ -175,7 +175,7 @@ export default function Utilisateurs() {
                 </div>
                 <DialogFooter>
                   <Button type="button" variant="outline" onClick={() => setCreateOpen(false)} disabled={creating}>Annuler</Button>
-                  <Button type="submit" disabled={creating}>{creating ? "Création..." : "Créer le compte"}</Button>
+                  <Button type="submit" disabled={creating}>{creating ? "Création…" : "Créer le compte"}</Button>
                 </DialogFooter>
               </form>
             </DialogContent>
@@ -191,7 +191,7 @@ export default function Utilisateurs() {
               <CardContent className="p-4 flex items-center justify-between">
                 <div>
                   <p className="text-sm text-muted-foreground">{role.label}s</p>
-                  <p className="text-2xl font-bold">{count}</p>
+                  <p className="text-2xl font-semibold">{count}</p>
                 </div>
                 <Badge variant="outline" className={role.color}>{role.label}</Badge>
               </CardContent>

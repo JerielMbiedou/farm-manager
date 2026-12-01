@@ -28,10 +28,10 @@ const DEFAULT_BRAND: FermeBrand = {
 };
 
 const DEFAULT_PHASES: PhaseConfig[] = [
-  { nom: "Demarrage",  label: "Démarrage",  min: 1,  max: 15,  color: "#3b82f6" },
-  { nom: "Croissance", label: "Croissance", min: 16, max: 28,  color: "#22c55e" },
-  { nom: "Finition",   label: "Finition",   min: 29, max: 45,  color: "#f59e0b" },
-  { nom: "Reforme",    label: "Réformé",    min: 46, max: 999, color: "#8b5cf6" },
+  { nom: "Demarrage",  label: "Démarrage",  min: 1,  max: 15,  color: "#BFD9C5" },
+  { nom: "Croissance", label: "Croissance", min: 16, max: 28,  color: "#6FAE80" },
+  { nom: "Finition",   label: "Finition",   min: 29, max: 45,  color: "#1E7B34" },
+  { nom: "Reforme",    label: "Réformé",    min: 46, max: 999, color: "#9E4A1A" },
 ];
 
 const DEFAULT_DUREE = 45;
@@ -96,10 +96,10 @@ export async function getPhases(): Promise<PhaseConfig[]> {
     return DEFAULT_PHASES;
   }
   return [
-    { nom: "Demarrage",  label: "Démarrage",  min: dMin, max: dMax,  color: "#3b82f6" },
-    { nom: "Croissance", label: "Croissance", min: cMin, max: cMax,  color: "#22c55e" },
-    { nom: "Finition",   label: "Finition",   min: fMin, max: fMax,  color: "#f59e0b" },
-    { nom: "Reforme",    label: "Réformé",    min: fMax + 1, max: 999, color: "#8b5cf6" },
+    { nom: "Demarrage",  label: "Démarrage",  min: dMin, max: dMax,  color: "#BFD9C5" },
+    { nom: "Croissance", label: "Croissance", min: cMin, max: cMax,  color: "#6FAE80" },
+    { nom: "Finition",   label: "Finition",   min: fMin, max: fMax,  color: "#1E7B34" },
+    { nom: "Reforme",    label: "Réformé",    min: fMax + 1, max: 999, color: "#9E4A1A" },
   ];
 }
 
@@ -137,10 +137,10 @@ export function getPhasesSync(): PhaseConfig[] {
   const fMin = num("phase_finition_min", 29);
   const fMax = num("phase_finition_max", 45);
   return [
-    { nom: "Demarrage",  label: "Démarrage",  min: dMin, max: dMax,  color: "#3b82f6" },
-    { nom: "Croissance", label: "Croissance", min: cMin, max: cMax,  color: "#22c55e" },
-    { nom: "Finition",   label: "Finition",   min: fMin, max: fMax,  color: "#f59e0b" },
-    { nom: "Reforme",    label: "Réformé",    min: fMax + 1, max: 999, color: "#8b5cf6" },
+    { nom: "Demarrage",  label: "Démarrage",  min: dMin, max: dMax,  color: "#BFD9C5" },
+    { nom: "Croissance", label: "Croissance", min: cMin, max: cMax,  color: "#6FAE80" },
+    { nom: "Finition",   label: "Finition",   min: fMin, max: fMax,  color: "#1E7B34" },
+    { nom: "Reforme",    label: "Réformé",    min: fMax + 1, max: 999, color: "#9E4A1A" },
   ];
 }
 

@@ -42,8 +42,8 @@ export function OfflineBanner() {
       aria-live="polite"
       className={`w-full text-sm px-4 py-2 flex items-center justify-center gap-2 ${
         offline
-          ? "bg-amber-100 text-amber-900 border-b border-amber-300"
-          : "bg-blue-100 text-blue-900 border-b border-blue-300"
+          ? "bg-warning/10 text-warning border-b border-warning/25"
+          : "bg-muted text-foreground border-b border-border"
       }`}
       data-testid="offline-banner"
     >

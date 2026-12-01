@@ -47,7 +47,7 @@ export default function Bandes() {
   const handleImportHistorique = async () => {
     if (!(await confirmAction({
       title: "Importer les données historiques ?",
-      description: "Les bandes passées seront créées depuis le fichier Excel avec toutes leurs données associées.",
+      description: "Les bandes passées seront créées depuis le fichier Excel avec toutes leurs données associées",
       confirmText: "Importer",
     }))) return;
     setImporting(true);
@@ -96,7 +96,7 @@ export default function Bandes() {
     e.stopPropagation();
     if (await confirmAction({
       title: "Supprimer cette bande ?",
-      description: "La bande et l'ensemble de ses données associées (dépenses, ventes, mortalité, pesées, vaccins, traitements, observations) seront supprimées définitivement.",
+      description: "La bande et l'ensemble de ses données associées (dépenses, ventes, mortalité, pesées, vaccins, traitements, observations) seront supprimées définitivement",
       confirmText: "Supprimer",
       destructive: true,
     })) {
@@ -110,20 +110,20 @@ export default function Bandes() {
     }
   };
 
-  if (isLoading) return <div>Chargement...</div>;
+  if (isLoading) return <div>Chargement…</div>;
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Bandes de poulets</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Bandes de poulets</h1>
           <p className="text-muted-foreground mt-1">Gestion des cycles de production</p>
         </div>
         {!isReadOnly && (
           <div className="flex gap-2">
             <Button variant="outline" className="gap-2" onClick={handleImportHistorique} disabled={importing}>
               <Upload className="h-4 w-4" />
-              {importing ? "Import en cours..." : "Importer historique"}
+              {importing ? "Import en cours…" : "Importer historique"}
             </Button>
             <Dialog open={isDialogOpen} onOpenChange={(open) => {
               setIsDialogOpen(open);
@@ -222,7 +222,7 @@ export default function Bandes() {
         ) : (
           bandes?.map(bande => (
             <Link key={bande.id} href={`/bandes/${bande.id}`} className="block group">
-              <Card className={`h-full transition-all hover:shadow-md hover:border-primary/50 cursor-pointer ${bande.statut === 'terminee' ? 'opacity-80 bg-muted/30' : ''}`}>
+              <Card className={`h-full transition-colors hover:shadow-md hover:border-primary/50 cursor-pointer ${bande.statut === 'terminee' ? 'opacity-80 bg-muted/30' : ''}`}>
                 <CardHeader className="pb-3 flex flex-row items-start justify-between">
                   <div>
                     <CardTitle className="text-xl group-hover:text-primary transition-colors">
@@ -232,7 +232,7 @@ export default function Bandes() {
                       N° {bande.numero} • Démarré le {format(new Date(bande.dateDeDepart + 'T00:00:00'), 'dd/MM/yyyy')}
                     </p>
                   </div>
-                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${bande.statut === 'active' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300'}`}>
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${bande.statut === 'active' ? 'bg-success/10 text-success dark:bg-success/15 dark:text-success' : 'bg-muted text-foreground dark:bg-muted dark:text-muted-foreground'}`}>
                     {bande.statut === 'active' ? 'Active' : 'Terminée'}
                   </span>
                 </CardHeader>

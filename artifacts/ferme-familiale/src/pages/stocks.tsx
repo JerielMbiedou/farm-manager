@@ -125,12 +125,12 @@ export default function Stocks() {
     ? Math.round(stockActuel / (alimentsData.totalSorties / Math.max(alimentsData.items.filter((i: any) => i.type === "sortie").length, 1) || 1))
     : null;
 
-  if (loadingAliments || loadingMedicaments) return <div>Chargement...</div>;
+  if (loadingAliments || loadingMedicaments) return <div>Chargement…</div>;
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">Gestion des stocks</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Gestion des stocks</h1>
         <p className="text-muted-foreground mt-1">Suivi des aliments et produits vétérinaires</p>
       </div>
 
@@ -145,19 +145,19 @@ export default function Stocks() {
             <Card>
               <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">Stock actuel</CardTitle></CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{stockActuel.toFixed(1)} kg</div>
+                <div className="text-2xl font-semibold">{stockActuel.toFixed(1)} kg</div>
                 {stockActuel < 100 && stockActuel > 0 && (
-                  <p className="text-xs text-red-600 flex items-center gap-1 mt-1"><AlertTriangle className="h-3 w-3" /> Stock bas</p>
+                  <p className="text-xs text-destructive flex items-center gap-1 mt-1"><AlertTriangle className="h-3 w-3" /> Stock bas</p>
                 )}
               </CardContent>
             </Card>
             <Card>
               <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">Total entrées</CardTitle></CardHeader>
-              <CardContent><div className="text-2xl font-bold text-green-700">{(alimentsData?.totalEntrees || 0).toFixed(1)} kg</div></CardContent>
+              <CardContent><div className="text-2xl font-semibold text-success">{(alimentsData?.totalEntrees || 0).toFixed(1)} kg</div></CardContent>
             </Card>
             <Card>
               <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">Total sorties</CardTitle></CardHeader>
-              <CardContent><div className="text-2xl font-bold text-red-600">{(alimentsData?.totalSorties || 0).toFixed(1)} kg</div></CardContent>
+              <CardContent><div className="text-2xl font-semibold text-destructive">{(alimentsData?.totalSorties || 0).toFixed(1)} kg</div></CardContent>
             </Card>
           </div>
 
@@ -177,7 +177,7 @@ export default function Stocks() {
                 onDelete={async (id) => {
                   if (await confirmAction({
                     title: "Supprimer ce mouvement ?",
-                    description: "Le mouvement de stock aliment sera retiré du registre.",
+                    description: "Le mouvement de stock aliment sera retiré du registre",
                     confirmText: "Supprimer",
                     destructive: true,
                   })) {
@@ -208,9 +208,9 @@ export default function Stocks() {
                           <TableCell>{format(new Date(item.date + 'T00:00:00'), 'dd/MM/yyyy')}</TableCell>
                           <TableCell>
                             {item.type === "entree" ? (
-                              <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-green-100 text-green-800"><ArrowDownCircle className="h-3 w-3" /> Entrée</span>
+                              <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-success/10 text-success"><ArrowDownCircle className="h-3 w-3" /> Entrée</span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-red-100 text-red-800"><ArrowUpCircle className="h-3 w-3" /> Sortie</span>
+                              <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-destructive/10 text-destructive"><ArrowUpCircle className="h-3 w-3" /> Sortie</span>
                             )}
                           </TableCell>
                           <TableCell className="font-medium">{item.designation}</TableCell>
@@ -222,7 +222,7 @@ export default function Stocks() {
                               <Button variant="ghost" size="icon" aria-label={`Supprimer ${item.designation}`} className="h-8 w-8 text-destructive" onClick={async () => {
                                 if (await confirmAction({
                                   title: "Supprimer ce mouvement ?",
-                                  description: "Le mouvement de stock aliment sera retiré du registre.",
+                                  description: "Le mouvement de stock aliment sera retiré du registre",
                                   confirmText: "Supprimer",
                                   destructive: true,
                                 })) {
@@ -247,13 +247,13 @@ export default function Stocks() {
 
         <TabsContent value="medicaments" className="space-y-4">
           {medicamentsData?.peremptionProche?.length > 0 && (
-            <Card className="border-l-4 border-l-orange-500 bg-orange-50">
+            <Card className="border-l-4 border-l-orange-500 bg-warning/10">
               <CardContent className="py-4">
-                <div className="flex items-center gap-2 text-orange-800 font-medium">
+                <div className="flex items-center gap-2 text-warning font-medium">
                   <AlertTriangle className="h-5 w-5" />
                   Produits proches de la date de péremption
                 </div>
-                <ul className="mt-2 text-sm text-orange-700">
+                <ul className="mt-2 text-sm text-warning">
                   {medicamentsData.peremptionProche.map((p: any, i: number) => (
                     <li key={i}>{p.nom} - péremption : {p.datePeremption}</li>
                   ))}
@@ -265,10 +265,10 @@ export default function Stocks() {
           {medicamentsData?.resume?.length > 0 && (
             <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
               {medicamentsData.resume.map((r: any, i: number) => (
-                <Card key={i} className={r.stockActuel <= 0 ? "border-red-200 bg-red-50/50" : ""}>
+                <Card key={i} className={r.stockActuel <= 0 ? "border-destructive/25 bg-destructive/10" : ""}>
                   <CardHeader className="pb-2"><CardTitle className="text-sm">{r.nom}</CardTitle></CardHeader>
                   <CardContent>
-                    <div className={`text-xl font-bold ${r.stockActuel <= 0 ? "text-red-600" : ""}`}>{r.stockActuel} {r.unite}</div>
+                    <div className={`text-xl font-semibold ${r.stockActuel <= 0 ? "text-destructive" : ""}`}>{r.stockActuel} {r.unite}</div>
                     {r.datePeremption && <p className="text-xs text-muted-foreground mt-1">Péremption : {r.datePeremption}</p>}
                   </CardContent>
                 </Card>
@@ -292,7 +292,7 @@ export default function Stocks() {
                 onDelete={async (id) => {
                   if (await confirmAction({
                     title: "Supprimer ce mouvement ?",
-                    description: "Le mouvement médicament/vaccin sera retiré du registre.",
+                    description: "Le mouvement médicament/vaccin sera retiré du registre",
                     confirmText: "Supprimer",
                     destructive: true,
                   })) {
@@ -323,9 +323,9 @@ export default function Stocks() {
                           <TableCell>{format(new Date(item.date + 'T00:00:00'), 'dd/MM/yyyy')}</TableCell>
                           <TableCell>
                             {item.type === "entree" ? (
-                              <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-green-100 text-green-800"><ArrowDownCircle className="h-3 w-3" /> Entrée</span>
+                              <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-success/10 text-success"><ArrowDownCircle className="h-3 w-3" /> Entrée</span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-red-100 text-red-800"><ArrowUpCircle className="h-3 w-3" /> Sortie</span>
+                              <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-destructive/10 text-destructive"><ArrowUpCircle className="h-3 w-3" /> Sortie</span>
                             )}
                           </TableCell>
                           <TableCell className="font-medium">{item.nom}</TableCell>
@@ -337,7 +337,7 @@ export default function Stocks() {
                               <Button variant="ghost" size="icon" aria-label={`Supprimer ${item.nom}`} className="h-8 w-8 text-destructive" onClick={async () => {
                                 if (await confirmAction({
                                   title: "Supprimer ce mouvement ?",
-                                  description: "Le mouvement médicament/vaccin sera retiré du registre.",
+                                  description: "Le mouvement médicament/vaccin sera retiré du registre",
                                   confirmText: "Supprimer",
                                   destructive: true,
                                 })) {
@@ -402,7 +402,7 @@ export default function Stocks() {
                             }
                           }}
                           suggestions={alimentSuggestions}
-                          placeholder="ex: Aliment démarrage, Concentré..."
+                          placeholder="ex: Aliment démarrage, Concentré…"
                         />
                       </FormControl>
                       {prixMoyenConnu && prixMoyenConnu > 0 && frequence > 0 && (
@@ -469,7 +469,7 @@ export default function Stocks() {
                           if (s.unite) medicamentForm.setValue("unite", s.unite);
                         }}
                         suggestions={medicamentSuggestions}
-                        placeholder="ex: Vaccin Newcastle, Vitamines..."
+                        placeholder="ex: Vaccin Newcastle, Vitamines…"
                       />
                     </FormControl>
                     <FormMessage />
@@ -589,13 +589,13 @@ function AlimentsTable({ items, isReadOnly, onDelete }: { items: AlimentRow[]; i
             paginated.map((item) => {
               const auto = isAutoSync(item);
               return (
-              <TableRow key={item.id} data-testid={`aliment-row-${item.id}`} className={auto ? "bg-blue-50/40" : ""}>
+              <TableRow key={item.id} data-testid={`aliment-row-${item.id}`} className={auto ? "bg-muted" : ""}>
                 <TableCell>{format(new Date(item.date + 'T00:00:00'), 'dd/MM/yyyy')}</TableCell>
                 <TableCell>
                   {item.type === "entree" ? (
-                    <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-green-100 text-green-800"><ArrowDownCircle className="h-3 w-3" /> Entrée</span>
+                    <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-success/10 text-success"><ArrowDownCircle className="h-3 w-3" /> Entrée</span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-red-100 text-red-800"><ArrowUpCircle className="h-3 w-3" /> Sortie</span>
+                    <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-destructive/10 text-destructive"><ArrowUpCircle className="h-3 w-3" /> Sortie</span>
                   )}
                 </TableCell>
                 <TableCell className="font-medium">
@@ -603,11 +603,11 @@ function AlimentsTable({ items, isReadOnly, onDelete }: { items: AlimentRow[]; i
                     <span>{item.designation}</span>
                     {auto && (
                       <span
-                        className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded border border-blue-300 text-blue-700 bg-blue-50"
+                        className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded border border-border text-muted-foreground bg-muted"
                         title={item.commentaire || "Sortie créée automatiquement par sync stock ↔ bande"}
                         data-testid={`auto-badge-${item.id}`}
                       >
-                        🔄 Auto
+                        Auto
                       </span>
                     )}
                   </div>
@@ -675,9 +675,9 @@ function MedicamentsTable({ items, isReadOnly, onDelete }: { items: MedicamentRo
                 <TableCell>{format(new Date(item.date + 'T00:00:00'), 'dd/MM/yyyy')}</TableCell>
                 <TableCell>
                   {item.type === "entree" ? (
-                    <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-green-100 text-green-800"><ArrowDownCircle className="h-3 w-3" /> Entrée</span>
+                    <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-success/10 text-success"><ArrowDownCircle className="h-3 w-3" /> Entrée</span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-red-100 text-red-800"><ArrowUpCircle className="h-3 w-3" /> Sortie</span>
+                    <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-destructive/10 text-destructive"><ArrowUpCircle className="h-3 w-3" /> Sortie</span>
                   )}
                 </TableCell>
                 <TableCell className="font-medium">{item.nom}</TableCell>

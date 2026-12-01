@@ -199,7 +199,7 @@ export default function Parametres() {
         });
       }
       if (failed.length === 0) {
-        toast({ title: `${succeeded.length} paramètre(s) sauvegardé(s)`, description: "Toutes les modifications ont été appliquées." });
+        toast({ title: `${succeeded.length} paramètre(s) sauvegardé(s)`, description: "Toutes les modifications ont été appliquées" });
       } else {
         toast({
           title: `${succeeded.length} sauvegardé(s), ${failed.length} en échec`,
@@ -252,7 +252,7 @@ export default function Parametres() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">Paramètres</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Paramètres</h1>
         <p className="text-muted-foreground mt-1">
           {isAdmin ? "Valeurs et formules configurables de l'application" : "Consultation des valeurs et formules de l'application"}
         </p>
@@ -356,7 +356,7 @@ export default function Parametres() {
                       )
                     ) : (
                       BOOLEAN_TOGGLE_KEYS.has(p.cle) ? (
-                        <div className={`px-3 py-1 rounded-md text-xs font-medium ${p.valeur === "true" ? "bg-green-100 text-green-800" : "bg-muted text-muted-foreground"}`}>
+                        <div className={`px-3 py-1 rounded-md text-xs font-medium ${p.valeur === "true" ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"}`}>
                           {p.valeur === "true" ? "Activé" : "Désactivé"}
                         </div>
                       ) : (

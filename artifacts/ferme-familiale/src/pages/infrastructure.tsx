@@ -46,11 +46,11 @@ const CATEGORIES_CONSTRUCTION = [
 ];
 
 const categoryColors: Record<string, string> = {
-  materiaux: "bg-blue-100 text-blue-800 border-blue-200",
-  main_oeuvre: "bg-orange-100 text-orange-800 border-orange-200",
-  transport: "bg-purple-100 text-purple-800 border-purple-200",
-  carburant: "bg-red-100 text-red-800 border-red-200",
-  divers: "bg-gray-100 text-gray-800 border-gray-200",
+  materiaux: "bg-muted text-foreground border-border",
+  main_oeuvre: "bg-warning/10 text-warning border-warning/25",
+  transport: "bg-muted text-foreground border-border",
+  carburant: "bg-destructive/10 text-destructive border-destructive/25",
+  divers: "bg-muted text-foreground border-border",
 };
 
 const TYPE_ACTIF = [
@@ -63,9 +63,9 @@ const typeLabel = (t: string) => TYPE_ACTIF.find(x => x.value === t)?.label || t
 const catLabel = (v: string) => CATEGORIES_CONSTRUCTION.find(c => c.value === v)?.label || v;
 
 const typeColors: Record<string, string> = {
-  terrain: "bg-green-100 text-green-800 border-green-200",
-  batiment: "bg-blue-100 text-blue-800 border-blue-200",
-  materiel: "bg-orange-100 text-orange-800 border-orange-200",
+  terrain: "bg-success/10 text-success border-success/25",
+  batiment: "bg-muted text-foreground border-border",
+  materiel: "bg-warning/10 text-warning border-warning/25",
 };
 
 const chantierSchema = z.object({
@@ -238,7 +238,7 @@ function DepenseFormDialog({ chantierId, depense, lots, defaultLotId, onSuccess,
                 <FormField control={form.control} name="lotId" render={({ field }) => (
                   <FormItem><FormLabel>Lot</FormLabel>
                     <Select onValueChange={v => field.onChange(parseInt(v))} defaultValue={field.value ? String(field.value) : undefined}>
-                      <FormControl><SelectTrigger><SelectValue placeholder="Choisir..." /></SelectTrigger></FormControl>
+                      <FormControl><SelectTrigger><SelectValue placeholder="Choisir…" /></SelectTrigger></FormControl>
                       <SelectContent>{lots.map(l => <SelectItem key={l.id} value={String(l.id)}>{l.nom}</SelectItem>)}</SelectContent>
                     </Select>
                   </FormItem>
@@ -285,7 +285,7 @@ function DevisLigneFormDialog({ chantierId, ligne, lots, defaultLotId, onSuccess
         <Form {...form}>
           <form onSubmit={form.handleSubmit(d => mutation.mutate(d))} className="space-y-4">
             <FormField control={form.control} name="poste" render={({ field }) => (
-              <FormItem><FormLabel>Poste</FormLabel><FormControl><Input placeholder="Ex : Fondations, Toiture..." {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FormLabel>Poste</FormLabel><FormControl><Input placeholder="Ex : Fondations, Toiture…" {...field} /></FormControl><FormMessage /></FormItem>
             )} />
             <FormField control={form.control} name="montantPrevu" render={({ field }) => (
               <FormItem><FormLabel>Montant prévu (FCFA)</FormLabel><FormControl><Input type="number" step="1" {...field} /></FormControl><FormMessage /></FormItem>
@@ -322,7 +322,7 @@ function LotFormDialog({ chantierId, lot, onSuccess, trigger }: { chantierId: nu
         <Form {...form}>
           <form onSubmit={form.handleSubmit(d => mutation.mutate(d))} className="space-y-4">
             <FormField control={form.control} name="nom" render={({ field }) => (
-              <FormItem><FormLabel>Nom du lot</FormLabel><FormControl><Input placeholder="Ex : Bâtiment principal, Forage..." {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FormLabel>Nom du lot</FormLabel><FormControl><Input placeholder="Ex : Bâtiment principal, Forage…" {...field} /></FormControl><FormMessage /></FormItem>
             )} />
             <FormField control={form.control} name="description" render={({ field }) => (
               <FormItem><FormLabel>Description (optionnel)</FormLabel><FormControl><Textarea rows={2} {...field} /></FormControl></FormItem>
@@ -365,7 +365,7 @@ function ClotureDialog({ chantier, onSuccess }: { chantier: ChantierSummary; onS
               <FormItem>
                 <FormLabel>Type d'actif</FormLabel>
                 <Select onValueChange={field.onChange} value={field.value}>
-                  <FormControl><SelectTrigger><SelectValue placeholder="Choisir le type..." /></SelectTrigger></FormControl>
+                  <FormControl><SelectTrigger><SelectValue placeholder="Choisir le type…" /></SelectTrigger></FormControl>
                   <SelectContent>
                     {TYPES_ACTIF.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
                   </SelectContent>
@@ -439,11 +439,11 @@ function DepenseGroupSection({
                 } />
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
-                    <Button variant="ghost" size="icon" aria-label={`Supprimer la dépense ${d.designation}`} className="h-7 w-7 text-red-500"><Trash2 className="h-3 w-3" /></Button>
+                    <Button variant="ghost" size="icon" aria-label={`Supprimer la dépense ${d.designation}`} className="h-7 w-7 text-destructive"><Trash2 className="h-3 w-3" /></Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader><AlertDialogTitle>Supprimer cette dépense ?</AlertDialogTitle><AlertDialogDescription>{d.designation} — {formatFCFA(d.prixTotal)}</AlertDialogDescription></AlertDialogHeader>
-                    <AlertDialogFooter><AlertDialogCancel>Annuler</AlertDialogCancel><AlertDialogAction onClick={() => onDelete(d.id)} className="bg-red-600 hover:bg-red-700">Supprimer</AlertDialogAction></AlertDialogFooter>
+                    <AlertDialogFooter><AlertDialogCancel>Annuler</AlertDialogCancel><AlertDialogAction onClick={() => onDelete(d.id)} className="bg-destructive hover:bg-destructive/90">Supprimer</AlertDialogAction></AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
               </div>
@@ -520,7 +520,7 @@ function GroupedDepensesTable({ items, isCloture, chantierId, chantierName, lots
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground pointer-events-none" />
             <Input
               type="text"
-              placeholder="Rechercher une désignation..."
+              placeholder="Rechercher une désignation…"
               aria-label="Rechercher une dépense du chantier"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
@@ -617,8 +617,8 @@ function GroupedDepensesTable({ items, isCloture, chantierId, chantierName, lots
           {filtered.length > 0 && (
             <TableFooter>
               <TableRow className="bg-primary/5">
-                <TableCell colSpan={4} className="font-bold">Total</TableCell>
-                <TableCell className="text-right font-bold text-primary">{formatFCFA(grandTotal)}</TableCell>
+                <TableCell colSpan={4} className="font-semibold">Total</TableCell>
+                <TableCell className="text-right font-semibold text-primary">{formatFCFA(grandTotal)}</TableCell>
                 {!isCloture && <TableCell />}
               </TableRow>
             </TableFooter>
@@ -642,15 +642,15 @@ function LotTabContent({ lot, chantier, isCloture, onDeleteDepense, onDeleteDevi
           <div className="grid grid-cols-3 gap-4 text-center">
             <div>
               <div className="text-xs text-muted-foreground mb-1">Budget prévu</div>
-              <div className="font-bold">{formatFCFA(lot.totalPrevu)}</div>
+              <div className="font-semibold">{formatFCFA(lot.totalPrevu)}</div>
             </div>
             <div>
               <div className="text-xs text-muted-foreground mb-1">Dépensé</div>
-              <div className="font-bold">{formatFCFA(lot.totalReel)}</div>
+              <div className="font-semibold">{formatFCFA(lot.totalReel)}</div>
             </div>
             <div>
               <div className="text-xs text-muted-foreground mb-1">Écart</div>
-              <div className={`font-bold ${ecart > 0 ? "text-red-600" : ecart < 0 ? "text-green-700" : ""}`}>
+              <div className={`font-semibold ${ecart > 0 ? "text-destructive" : ecart < 0 ? "text-success" : ""}`}>
                 {ecart > 0 ? "+" : ""}{formatFCFA(ecart)}
               </div>
             </div>
@@ -658,7 +658,7 @@ function LotTabContent({ lot, chantier, isCloture, onDeleteDepense, onDeleteDevi
           <Progress value={lot.totalPrevu > 0 ? Math.min(100, (lot.totalReel / lot.totalPrevu) * 100) : 0} className="h-2" />
           <div className="flex justify-between text-xs text-muted-foreground">
             <span>{lot.totalPrevu > 0 ? Math.round((lot.totalReel / lot.totalPrevu) * 100) : 0}% du budget utilisé</span>
-            <span className={ecart > 0 ? "text-red-600" : "text-green-700"}>
+            <span className={ecart > 0 ? "text-destructive" : "text-success"}>
               Écart : {ecart > 0 ? "+" : ""}{ecartPct.toFixed(1)}%
             </span>
           </div>
@@ -722,10 +722,10 @@ function LotTabContent({ lot, chantier, isCloture, onDeleteDepense, onDeleteDevi
                         <div className="flex gap-1">
                           <DevisLigneFormDialog chantierId={chantier.id} ligne={l} onSuccess={() => {}} trigger={<Button variant="ghost" size="icon" aria-label={`Modifier la ligne de budget ${l.poste}`} className="h-7 w-7"><Pencil className="h-3 w-3" /></Button>} />
                           <AlertDialog>
-                            <AlertDialogTrigger asChild><Button variant="ghost" size="icon" aria-label={`Supprimer la ligne de budget ${l.poste}`} className="h-7 w-7 text-red-500"><Trash2 className="h-3 w-3" /></Button></AlertDialogTrigger>
+                            <AlertDialogTrigger asChild><Button variant="ghost" size="icon" aria-label={`Supprimer la ligne de budget ${l.poste}`} className="h-7 w-7 text-destructive"><Trash2 className="h-3 w-3" /></Button></AlertDialogTrigger>
                             <AlertDialogContent>
                               <AlertDialogHeader><AlertDialogTitle>Supprimer ce poste ?</AlertDialogTitle><AlertDialogDescription>{l.poste}</AlertDialogDescription></AlertDialogHeader>
-                              <AlertDialogFooter><AlertDialogCancel>Annuler</AlertDialogCancel><AlertDialogAction onClick={() => onDeleteDevis(l.id)} className="bg-red-600 hover:bg-red-700">Supprimer</AlertDialogAction></AlertDialogFooter>
+                              <AlertDialogFooter><AlertDialogCancel>Annuler</AlertDialogCancel><AlertDialogAction onClick={() => onDeleteDevis(l.id)} className="bg-destructive hover:bg-destructive/90">Supprimer</AlertDialogAction></AlertDialogFooter>
                             </AlertDialogContent>
                           </AlertDialog>
                         </div>
@@ -735,7 +735,7 @@ function LotTabContent({ lot, chantier, isCloture, onDeleteDepense, onDeleteDevi
                 ))}
               </TableBody>
               <TableFooter>
-                <TableRow><TableCell className="font-bold">Total prévu</TableCell><TableCell className="text-right font-bold">{formatFCFA(lot.totalPrevu)}</TableCell>{!isCloture && <TableCell />}</TableRow>
+                <TableRow><TableCell className="font-semibold">Total prévu</TableCell><TableCell className="text-right font-semibold">{formatFCFA(lot.totalPrevu)}</TableCell>{!isCloture && <TableCell />}</TableRow>
               </TableFooter>
             </Table>
           )}
@@ -764,7 +764,7 @@ function ChantierDetail({ chantierId, onBack }: { chantierId: number; onBack: ()
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["/api/chantiers"] }); toast({ title: "Lot supprimé" }); },
   });
 
-  if (isLoading || !chantier) return <div className="text-center py-12 text-muted-foreground">Chargement...</div>;
+  if (isLoading || !chantier) return <div className="text-center py-12 text-muted-foreground">Chargement…</div>;
 
   const isCloture = chantier.statut === "cloture";
   const totalPrevu = chantier.devisLignes.reduce((s, l) => s + parseFloat(l.montantPrevu), 0);
@@ -780,8 +780,8 @@ function ChantierDetail({ chantierId, onBack }: { chantierId: number; onBack: ()
         <Button variant="ghost" size="sm" onClick={onBack}><ArrowLeft className="h-4 w-4 mr-1" />Retour</Button>
         <div className="flex-1">
           <div className="flex items-center gap-2">
-            <h2 className="text-xl font-bold">{chantier.nom}</h2>
-            <Badge variant="outline" className={isCloture ? "bg-green-100 text-green-800 border-green-200" : "bg-orange-100 text-orange-800 border-orange-200"}>
+            <h2 className="text-xl font-semibold">{chantier.nom}</h2>
+            <Badge variant="outline" className={isCloture ? "bg-success/10 text-success border-success/25" : "bg-warning/10 text-warning border-warning/25"}>
               {isCloture ? "Clôturé" : "En cours"}
             </Badge>
           </div>
@@ -838,19 +838,19 @@ function ChantierDetail({ chantierId, onBack }: { chantierId: number; onBack: ()
         <Card className="border-0 bg-muted/30">
           <CardContent className="pt-4 pb-3">
             <div className="text-xs text-muted-foreground mb-1">Budget global prévu</div>
-            <div className="text-lg font-bold">{formatFCFA(totalPrevu)}</div>
+            <div className="text-lg font-semibold">{formatFCFA(totalPrevu)}</div>
           </CardContent>
         </Card>
         <Card className="border-0 bg-muted/30">
           <CardContent className="pt-4 pb-3">
             <div className="text-xs text-muted-foreground mb-1">Total dépensé</div>
-            <div className="text-lg font-bold">{formatFCFA(totalReel)}</div>
+            <div className="text-lg font-semibold">{formatFCFA(totalReel)}</div>
           </CardContent>
         </Card>
         <Card className="border-0 bg-muted/30">
           <CardContent className="pt-4 pb-3">
             <div className="text-xs text-muted-foreground mb-1">Écart global</div>
-            <div className={`text-lg font-bold ${ecart > 0 ? "text-red-600" : ecart < 0 ? "text-green-700" : ""}`}>
+            <div className={`text-lg font-semibold ${ecart > 0 ? "text-destructive" : ecart < 0 ? "text-success" : ""}`}>
               {ecart > 0 ? "+" : ""}{formatFCFA(ecart)}
             </div>
           </CardContent>
@@ -858,7 +858,7 @@ function ChantierDetail({ chantierId, onBack }: { chantierId: number; onBack: ()
         <Card className="border-0 bg-muted/30">
           <CardContent className="pt-4 pb-3">
             <div className="text-xs text-muted-foreground mb-1">Avancement</div>
-            <div className="text-lg font-bold">{totalPrevu > 0 ? Math.round((totalReel / totalPrevu) * 100) : 0}%</div>
+            <div className="text-lg font-semibold">{totalPrevu > 0 ? Math.round((totalReel / totalPrevu) * 100) : 0}%</div>
           </CardContent>
         </Card>
       </div>
@@ -947,10 +947,10 @@ function ChantierDetail({ chantierId, onBack }: { chantierId: number; onBack: ()
                             <div className="flex gap-1">
                               <DevisLigneFormDialog chantierId={chantierId} ligne={l} onSuccess={() => {}} trigger={<Button variant="ghost" size="icon" aria-label={`Modifier la ligne de budget ${l.poste}`} className="h-7 w-7"><Pencil className="h-3 w-3" /></Button>} />
                               <AlertDialog>
-                                <AlertDialogTrigger asChild><Button variant="ghost" size="icon" aria-label={`Supprimer la ligne de budget ${l.poste}`} className="h-7 w-7 text-red-500"><Trash2 className="h-3 w-3" /></Button></AlertDialogTrigger>
+                                <AlertDialogTrigger asChild><Button variant="ghost" size="icon" aria-label={`Supprimer la ligne de budget ${l.poste}`} className="h-7 w-7 text-destructive"><Trash2 className="h-3 w-3" /></Button></AlertDialogTrigger>
                                 <AlertDialogContent>
                                   <AlertDialogHeader><AlertDialogTitle>Supprimer ce poste ?</AlertDialogTitle><AlertDialogDescription>{l.poste}</AlertDialogDescription></AlertDialogHeader>
-                                  <AlertDialogFooter><AlertDialogCancel>Annuler</AlertDialogCancel><AlertDialogAction onClick={() => deleteDevisLigne.mutate(l.id)} className="bg-red-600 hover:bg-red-700">Supprimer</AlertDialogAction></AlertDialogFooter>
+                                  <AlertDialogFooter><AlertDialogCancel>Annuler</AlertDialogCancel><AlertDialogAction onClick={() => deleteDevisLigne.mutate(l.id)} className="bg-destructive hover:bg-destructive/90">Supprimer</AlertDialogAction></AlertDialogFooter>
                                 </AlertDialogContent>
                               </AlertDialog>
                             </div>
@@ -960,7 +960,7 @@ function ChantierDetail({ chantierId, onBack }: { chantierId: number; onBack: ()
                     ))}
                   </TableBody>
                   <TableFooter>
-                    <TableRow><TableCell colSpan={hasLots ? 2 : 1} className="font-bold">Total prévu</TableCell><TableCell className="text-right font-bold">{formatFCFA(totalPrevu)}</TableCell>{!isCloture && <TableCell />}</TableRow>
+                    <TableRow><TableCell colSpan={hasLots ? 2 : 1} className="font-semibold">Total prévu</TableCell><TableCell className="text-right font-semibold">{formatFCFA(totalPrevu)}</TableCell>{!isCloture && <TableCell />}</TableRow>
                   </TableFooter>
                 </Table>
               )}
@@ -981,7 +981,7 @@ function ChantierDetail({ chantierId, onBack }: { chantierId: number; onBack: ()
                     <Progress value={lot.totalPrevu > 0 ? Math.min(100, (lot.totalReel / lot.totalPrevu) * 100) : 0} className="h-1.5" />
                     <div className="flex justify-between text-xs text-muted-foreground mt-1">
                       <span>{lot.totalPrevu > 0 ? Math.round((lot.totalReel / lot.totalPrevu) * 100) : 0}%</span>
-                      <span className={(lot.totalReel - lot.totalPrevu) > 0 ? "text-red-600" : "text-green-700"}>
+                      <span className={(lot.totalReel - lot.totalPrevu) > 0 ? "text-destructive" : "text-success"}>
                         Écart : {lot.totalReel - lot.totalPrevu > 0 ? "+" : ""}{formatFCFA(lot.totalReel - lot.totalPrevu)}
                       </span>
                     </div>
@@ -999,13 +999,13 @@ function ChantierDetail({ chantierId, onBack }: { chantierId: number; onBack: ()
                     <span className="font-semibold">Total général</span>
                     <div className="text-right">
                       <div className="text-sm text-muted-foreground">Prévu : {formatFCFA(totalPrevu)}</div>
-                      <div className="font-bold">Réel : {formatFCFA(totalReel)}</div>
+                      <div className="font-semibold">Réel : {formatFCFA(totalReel)}</div>
                     </div>
                   </div>
                   <Progress value={totalPrevu > 0 ? Math.min(100, (totalReel / totalPrevu) * 100) : 0} className="h-2 mb-2" />
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">{totalPrevu > 0 ? Math.round((totalReel / totalPrevu) * 100) : 0}% utilisé</span>
-                    <span className={ecart > 0 ? "text-red-600 font-medium" : "text-green-700 font-medium"}>
+                    <span className={ecart > 0 ? "text-destructive font-medium" : "text-success font-medium"}>
                       Écart : {ecart > 0 ? "+" : ""}{formatFCFA(ecart)} ({ecartPct > 0 ? "+" : ""}{ecartPct.toFixed(1)}%)
                     </span>
                   </div>
@@ -1030,11 +1030,11 @@ function ChantierDetail({ chantierId, onBack }: { chantierId: number; onBack: ()
                   } />
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
-                      <Button variant="outline" size="sm" className="text-red-500 border-red-200 hover:bg-red-50"><Trash2 className="h-3 w-3 mr-1" />Supprimer</Button>
+                      <Button variant="outline" size="sm" className="text-destructive border-destructive/25 hover:bg-destructive/10"><Trash2 className="h-3 w-3 mr-1" />Supprimer</Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                       <AlertDialogHeader><AlertDialogTitle>Supprimer ce lot ?</AlertDialogTitle><AlertDialogDescription>Les dépenses associées ne seront pas supprimées, elles perdront simplement leur affectation.</AlertDialogDescription></AlertDialogHeader>
-                      <AlertDialogFooter><AlertDialogCancel>Annuler</AlertDialogCancel><AlertDialogAction onClick={() => deleteLot.mutate(lot.id)} className="bg-red-600 hover:bg-red-700">Supprimer</AlertDialogAction></AlertDialogFooter>
+                      <AlertDialogFooter><AlertDialogCancel>Annuler</AlertDialogCancel><AlertDialogAction onClick={() => deleteLot.mutate(lot.id)} className="bg-destructive hover:bg-destructive/90">Supprimer</AlertDialogAction></AlertDialogFooter>
                     </AlertDialogContent>
                   </AlertDialog>
                 </div>
@@ -1143,7 +1143,7 @@ function ChantiersTab() {
       </div>
 
       {isLoading ? (
-        <div className="text-center py-10 text-muted-foreground">Chargement...</div>
+        <div className="text-center py-10 text-muted-foreground">Chargement…</div>
       ) : chantiers.length === 0 ? (
         <div className="text-center py-16 border rounded-lg bg-muted/10">
           <Construction className="h-12 w-12 mx-auto mb-3 text-muted-foreground/40" />
@@ -1156,13 +1156,13 @@ function ChantiersTab() {
           {enCours.length > 0 && (
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <Clock className="h-4 w-4 text-orange-700" />
+                <Clock className="h-4 w-4 text-warning" />
                 <span className="text-sm font-medium text-muted-foreground">En cours</span>
               </div>
               <div className="space-y-2">
                 {enCours.map(c => (
                   <button type="button" key={c.id} className="flex items-center gap-3 p-4 border rounded-lg hover:bg-muted/30 transition-colors group w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => setSelectedId(c.id)}>
-                    <Construction className="h-5 w-5 text-orange-700 shrink-0" />
+                    <Construction className="h-4 w-4 text-muted-foreground shrink-0" />
                     <span className="block flex-1 min-w-0">
                       <span className="block font-medium">{c.nom}</span>
                       {c.description && <span className="block text-xs text-muted-foreground truncate">{c.description}</span>}
@@ -1179,13 +1179,13 @@ function ChantiersTab() {
           {clotures.length > 0 && (
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <CheckCircle2 className="h-4 w-4 text-green-700" />
+                <CheckCircle2 className="h-4 w-4 text-success" />
                 <span className="text-sm font-medium text-muted-foreground">Clôturés</span>
               </div>
               <div className="space-y-2">
                 {clotures.map(c => (
                   <button type="button" key={c.id} className="flex items-center gap-3 p-4 border rounded-lg hover:bg-muted/30 transition-colors group opacity-75 w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => setSelectedId(c.id)}>
-                    <Lock className="h-5 w-5 text-green-700 shrink-0" />
+                    <Lock className="h-4 w-4 text-muted-foreground shrink-0" />
                     <span className="block flex-1 min-w-0">
                       <span className="block font-medium">{c.nom}</span>
                       <span className="block text-xs text-muted-foreground mt-0.5">Coût final : {formatFCFA(c.totalReel)} · Clôturé le {c.dateCloture ? format(new Date(c.dateCloture + "T00:00:00"), "dd/MM/yyyy") : "—"}</span>
@@ -1272,7 +1272,7 @@ function ActifsTab() {
           <div className="flex flex-wrap gap-2 items-end">
             <div className="relative flex-1 min-w-[200px]">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground pointer-events-none" />
-              <Input type="text" aria-label="Rechercher un actif" placeholder="Rechercher un actif..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="pl-8 h-9" data-testid="input-search-actif" />
+              <Input type="text" aria-label="Rechercher un actif" placeholder="Rechercher un actif…" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="pl-8 h-9" data-testid="input-search-actif" />
             </div>
             <Select value={filterType} onValueChange={setFilterType}>
               <SelectTrigger className="h-9 w-[150px]" data-testid="select-filter-type-actif"><SelectValue /></SelectTrigger>
@@ -1323,7 +1323,7 @@ function ActifsTab() {
                   <t.icon className="h-4 w-4 text-muted-foreground" />
                   <span className="text-xs text-muted-foreground">{t.label}s</span>
                 </div>
-                <div className="font-bold">{formatFCFA(t.total)}</div>
+                <div className="font-semibold">{formatFCFA(t.total)}</div>
                 <div className="text-xs text-muted-foreground">{t.actifs.length} actif(s)</div>
               </CardContent>
             </Card>
@@ -1332,7 +1332,7 @@ function ActifsTab() {
       )}
 
       {isLoading ? (
-        <div className="text-center py-10 text-muted-foreground">Chargement...</div>
+        <div className="text-center py-10 text-muted-foreground">Chargement…</div>
       ) : actifs.length === 0 ? (
         <div className="text-center py-16 border rounded-lg bg-muted/10">
           <Package2 className="h-12 w-12 mx-auto mb-3 text-muted-foreground/40" />
@@ -1374,17 +1374,17 @@ function ActifsTab() {
                       </TableCell>
                       <TableCell className="text-sm">{format(new Date(a.dateAcquisition + "T00:00:00"), "dd/MM/yyyy")}</TableCell>
                       <TableCell className="text-right font-semibold">{formatFCFA(a.valeur)}</TableCell>
-                      <TableCell className="text-right text-sm text-orange-700">{a.type === "terrain" ? "—" : formatFCFA(a.amortissementCumule ?? 0)}</TableCell>
-                      <TableCell className="text-right font-semibold text-green-700">{a.type === "terrain" ? formatFCFA(a.valeur) : formatFCFA(a.valeurResiduelle ?? a.valeur)}</TableCell>
+                      <TableCell className="text-right text-sm text-warning">{a.type === "terrain" ? "—" : formatFCFA(a.amortissementCumule ?? 0)}</TableCell>
+                      <TableCell className="text-right font-semibold text-success">{a.type === "terrain" ? formatFCFA(a.valeur) : formatFCFA(a.valeurResiduelle ?? a.valeur)}</TableCell>
                       <TableCell className="text-right text-sm">{a.type === "terrain" ? "—" : `${a.tauxAmortissementAnnuel}%`}</TableCell>
                       <TableCell>
                         <div className="flex gap-1">
                           <ActifFormDialog actif={a} onSuccess={() => {}} trigger={<Button variant="ghost" size="icon" aria-label={`Modifier l'actif ${a.nom}`} className="h-7 w-7"><Pencil className="h-3 w-3" /></Button>} />
                           <AlertDialog>
-                            <AlertDialogTrigger asChild><Button variant="ghost" size="icon" aria-label={`Supprimer l'actif ${a.nom}`} className="h-7 w-7 text-red-500"><Trash2 className="h-3 w-3" /></Button></AlertDialogTrigger>
+                            <AlertDialogTrigger asChild><Button variant="ghost" size="icon" aria-label={`Supprimer l'actif ${a.nom}`} className="h-7 w-7 text-destructive"><Trash2 className="h-3 w-3" /></Button></AlertDialogTrigger>
                             <AlertDialogContent>
                               <AlertDialogHeader><AlertDialogTitle>Supprimer cet actif ?</AlertDialogTitle><AlertDialogDescription>{a.nom} — {formatFCFA(a.valeur)}</AlertDialogDescription></AlertDialogHeader>
-                              <AlertDialogFooter><AlertDialogCancel>Annuler</AlertDialogCancel><AlertDialogAction onClick={() => deleteActif.mutate(a.id)} className="bg-red-600 hover:bg-red-700">Supprimer</AlertDialogAction></AlertDialogFooter>
+                              <AlertDialogFooter><AlertDialogCancel>Annuler</AlertDialogCancel><AlertDialogAction onClick={() => deleteActif.mutate(a.id)} className="bg-destructive hover:bg-destructive/90">Supprimer</AlertDialogAction></AlertDialogFooter>
                             </AlertDialogContent>
                           </AlertDialog>
                         </div>
@@ -1407,7 +1407,7 @@ export default function Infrastructure() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Chantiers & actifs</h1>
+        <h1 className="text-2xl font-semibold">Chantiers & actifs</h1>
         <p className="text-muted-foreground text-sm mt-1">Suivi des chantiers, budget prévu vs réel, et registre du patrimoine de l'exploitation</p>
       </div>
       <Tabs value={onglet} onValueChange={(v) => navigate(v === "actifs" ? "/infrastructure/actifs" : "/infrastructure")}>

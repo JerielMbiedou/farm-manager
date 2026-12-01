@@ -16,7 +16,7 @@ export default function ComparaisonBandes() {
   const items = (bandes || []) as unknown as Array<Record<string, unknown>>;
   const { sorted, toggleSort, sortIcon } = useSortable(items, "nom" as keyof Record<string, unknown>, "asc");
 
-  if (isLoading) return <div className="min-h-[50vh] flex items-center justify-center text-muted-foreground">Chargement...</div>;
+  if (isLoading) return <div className="min-h-[50vh] flex items-center justify-center text-muted-foreground">Chargement…</div>;
   if (error) return <div className="text-destructive p-4">Erreur de chargement des données de comparaison.</div>;
 
   // BLOC 7 — Export CSV du tableau comparatif
@@ -50,7 +50,7 @@ export default function ComparaisonBandes() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">Comparaison des bandes</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Comparaison des bandes</h1>
         <p className="text-muted-foreground mt-1">Analyse comparative des performances entre bandes</p>
       </div>
 
@@ -143,14 +143,14 @@ export default function ComparaisonBandes() {
                       <TableRow key={b.id as number}>
                         <TableCell className="font-medium">{b.nom as string}</TableCell>
                         <TableCell className="text-right">{b.sujetsDepart as number}</TableCell>
-                        <TableCell className={`text-right ${(b.tauxMortalite as number) > 5 ? "text-red-600 font-medium" : ""}`}>
+                        <TableCell className={`text-right ${(b.tauxMortalite as number) > 5 ? "text-destructive font-medium" : ""}`}>
                           {b.tauxMortalite as number}%
                         </TableCell>
                         <TableCell className="text-right">{b.totalVendus as number}</TableCell>
                         <TableCell className="text-right">{b.dureeJours as number}</TableCell>
                         <TableCell className="text-right">{formatFCFA(b.coutParSujet as number)}</TableCell>
                         <TableCell className="text-right">{formatFCFA(b.prixVenteMoyen as number)}</TableCell>
-                        <TableCell className={`text-right font-bold ${(b.beneficeNet as number) >= 0 ? "text-green-700" : "text-red-600"}`}>
+                        <TableCell className={`text-right font-semibold ${(b.beneficeNet as number) >= 0 ? "text-success" : "text-destructive"}`}>
                           {formatFCFA(b.beneficeNet as number)}
                         </TableCell>
                         <TableCell className="text-right">{b.seuilNombrePoulets as number}</TableCell>
