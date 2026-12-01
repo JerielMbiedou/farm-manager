@@ -146,6 +146,35 @@ export default function ScanFiche({ bandeId, bandeStartDate, onDataSaved }: Scan
     const bandStart = new Date(bandeStartDate + "T00:00:00");
     let savedCount = 0;
     let errors: string[] = [];
+    let ignores = 0;
+
+    // Ce qui est déjà enregistré pour la bande : une valeur dont la date a déjà
+    // une saisie du même type n'est pas renvoyée, pour qu'une fiche scannée deux
+    // fois (ou déjà saisie à la main) ne double pas les décès, l'aliment ou l'eau.
+    const lire = async (chemin: string): Promise<any[]> => {
+      const r = await fetch(`${base}api/bandes/${bandeId}/${chemin}`, { credentials: "include" });
+      if (!r.ok) throw new Error(`Lecture de ${chemin} impossible`);
+      const data = await r.json();
+      return Array.isArray(data) ? data : (data?.entries ?? []);
+    };
+    let deja: { mortalite: Set<string>; aliment: Set<string>; eau: Set<string>; pesee: Set<string>; observation: Set<string> };
+    try {
+      const [mort, alim, eau, pes, obs] = await Promise.all([
+        lire("mortalite"), lire("consommation"), lire("consommation-eau"), lire("pesees"), lire("observations"),
+      ]);
+      const dates = (rows: any[]) => new Set(rows.map((x) => String(x.date)));
+      deja = {
+        mortalite: dates(mort),
+        aliment: dates(alim),
+        eau: dates(eau),
+        pesee: dates(pes),
+        observation: new Set(obs.map((o: any) => `${o.date}|${String(o.contenu ?? "").trim().toLowerCase()}`)),
+      };
+    } catch (err: any) {
+      setSaving(false);
+      toast({ title: "Enregistrement annulé", description: `${err.message}. Rien n'a été enregistré.`, variant: "destructive" });
+      return;
+    }
 
     for (const day of editData) {
       const dateStr = day.date || jourToDate(day.jour, extracted.periodeDu);
@@ -164,7 +193,8 @@ export default function ScanFiche({ bandeId, bandeStartDate, onDataSaved }: Scan
       try {
         let dayOk = true;
 
-        if (day.alimentationKg != null && day.alimentationKg > 0) {
+        if (day.alimentationKg != null && day.alimentationKg > 0 && deja.aliment.has(dateStr)) ignores++;
+        else if (day.alimentationKg != null && day.alimentationKg > 0) {
           const r = await fetch(`${base}api/bandes/${bandeId}/consommation`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -174,7 +204,8 @@ export default function ScanFiche({ bandeId, bandeStartDate, onDataSaved }: Scan
           if (!r.ok) { dayOk = false; errors.push(`${day.jour} : erreur aliment`); }
         }
 
-        if (day.eauLitres != null && day.eauLitres > 0) {
+        if (day.eauLitres != null && day.eauLitres > 0 && deja.eau.has(dateStr)) ignores++;
+        else if (day.eauLitres != null && day.eauLitres > 0) {
           const r = await fetch(`${base}api/bandes/${bandeId}/consommation-eau`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -184,7 +215,8 @@ export default function ScanFiche({ bandeId, bandeStartDate, onDataSaved }: Scan
           if (!r.ok) { dayOk = false; errors.push(`${day.jour} : erreur eau`); }
         }
 
-        if (day.mortalite > 0) {
+        if (day.mortalite > 0 && deja.mortalite.has(dateStr)) ignores++;
+        else if (day.mortalite > 0) {
           const r = await fetch(`${base}api/bandes/${bandeId}/mortalite`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -194,7 +226,8 @@ export default function ScanFiche({ bandeId, bandeStartDate, onDataSaved }: Scan
           if (!r.ok) { dayOk = false; errors.push(`${day.jour} : erreur mortalité`); }
         }
 
-        if (day.observations && day.observations.trim() !== "") {
+        if (day.observations && day.observations.trim() !== "" && deja.observation.has(`${dateStr}|${day.observations.trim().toLowerCase()}`)) ignores++;
+        else if (day.observations && day.observations.trim() !== "") {
           const r = await fetch(`${base}api/bandes/${bandeId}/observations`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -206,7 +239,8 @@ export default function ScanFiche({ bandeId, bandeStartDate, onDataSaved }: Scan
 
         const hasMin = day.poidsMinG != null && day.poidsMinG > 0;
         const hasMax = day.poidsMaxG != null && day.poidsMaxG > 0;
-        if (hasMin || hasMax) {
+        if ((hasMin || hasMax) && deja.pesee.has(dateStr)) ignores++;
+        else if (hasMin || hasMax) {
           const poidsMoyenG = hasMin && hasMax
             ? Math.round(((day.poidsMinG as number) + (day.poidsMaxG as number)) / 2)
             : (day.poidsMinG ?? day.poidsMaxG) as number;
@@ -234,7 +268,10 @@ export default function ScanFiche({ bandeId, bandeStartDate, onDataSaved }: Scan
         variant: "destructive",
       });
     } else {
-      toast({ title: `${savedCount} jour(s) enregistré(s) avec succès` });
+      toast({
+        title: `${savedCount} jour(s) enregistré(s)`,
+        description: ignores > 0 ? `${ignores} valeur(s) déjà présente(s) non reprise(s)` : undefined,
+      });
     }
 
     onDataSaved();
