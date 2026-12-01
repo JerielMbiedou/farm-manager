@@ -6,7 +6,7 @@ import { logFromRequest } from "./activity-log";
 import { getParam, getParamStr, getVaccinationSchedule, REFERENCE_WEIGHT_CURVE } from "../lib/parametres";
 import { genererAvecReprise, GeminiIndisponible } from "@workspace/integrations-gemini-ai";
 import { validateBody, normalizeDesignation } from "../lib/validate";
-import { montantAlloue, indiceConsommation, statutIC } from "../lib/calculs";
+import { montantAlloue, indiceConsommation, statutIC, peseeRecente, alimentJusquA, ageEnJours } from "../lib/calculs";
 import {
   bandeCreateSchema,
   bandeUpdateSchema,
@@ -644,6 +644,7 @@ router.get("/:id/charges-fixes", async (req, res) => {
     bandeId,
     valeurPerdueMateriel,
     imprévus: imprevus,
+    tauxImprevus: tauxImp,
     loyer,
     total,
   });
@@ -681,7 +682,7 @@ router.put("/:id/charges-fixes", async (req, res) => {
   const loyerVal = parseFloat(chargesRow.loyer);
   const total = valeurPerdueMateriel + imprevus + loyerVal;
 
-  res.json({ id: chargesRow.id, bandeId, valeurPerdueMateriel, imprévus: imprevus, loyer: loyerVal, total });
+  res.json({ id: chargesRow.id, bandeId, valeurPerdueMateriel, imprévus: imprevus, tauxImprevus: tauxImp2, loyer: loyerVal, total });
 });
 
 router.get("/:id/depenses-vente", async (req, res) => {
@@ -895,10 +896,19 @@ router.get("/:id/consommation", async (req, res) => {
   const totalAlimentKg = rows.reduce((s, r) => s + parseFloat(r.quantiteKg), 0);
   // Même formule que le tableau de bord (lib/calculs.ts) : gain depuis le poussin,
   // sur tous les sujets nourris (vendus compris), décès exclus.
+  // L'IC rapproche l'aliment mangé jusqu'au jour de la dernière pesée du poids
+  // mesuré ce jour-là. Si cette pesée a plus de 7 jours (bande active), il n'est
+  // plus représentatif et n'est pas donné.
   let ic: number | null = null;
+  let ageDernierePesee: number | null = null;
+  let peseeAncienne = false;
   if (pesees.length > 0 && bande) {
-    const dernierPoids = parseFloat(pesees[pesees.length - 1].poidsMoyenG);
-    ic = indiceConsommation(totalAlimentKg, dernierPoids, bande.sujetsDepart - bande.nombreDeces);
+    const derniere = pesees[pesees.length - 1];
+    ageDernierePesee = derniere.ageJours;
+    peseeAncienne = bande.statut === "active" && !peseeRecente(derniere.ageJours, ageEnJours(bande.dateDeDepart));
+    if (!peseeAncienne) {
+      ic = indiceConsommation(alimentJusquA(rows, derniere.date), parseFloat(derniere.poidsMoyenG), bande.sujetsDepart - bande.nombreDeces);
+    }
   }
   const icStatus = await statutIC(ic);
 
@@ -907,6 +917,8 @@ router.get("/:id/consommation", async (req, res) => {
     totalAlimentKg,
     ic,
     icStatus,
+    ageDernierePesee,
+    peseeAncienne,
   });
 });
 

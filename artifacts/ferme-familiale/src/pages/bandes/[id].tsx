@@ -788,6 +788,8 @@ function BandeChargesFixesPanel({ bandeId, isReadOnly, chargesFixes, detail }: {
   const totalAmortissementActifs = allocations.reduce((s: number, a: BandeActifAllocation) => s + a.amortissement, 0);
   const loyerLegacy = chargesFixes?.loyer || 0;
   const imprevus = chargesFixes?.imprévus || 0;
+  // Taux réglé dans Paramètres (taux_imprevus), renvoyé par l'API.
+  const tauxImprevus: number | null = (chargesFixes as any)?.tauxImprevus ?? null;
   const totalChargesCustom = (detail as any)?.totalChargesCustom || 0;
   const chargesFixesTotalServer = (detail as any)?.chargesFixesTotal || 0;
 
@@ -1004,7 +1006,7 @@ function BandeChargesFixesPanel({ bandeId, isReadOnly, chargesFixes, detail }: {
             <span className="font-medium">{formatFCFA(totalAmortissementActifs)}</span>
           </div>
           <div className="flex justify-between items-center py-2 border-b">
-            <span className="text-muted-foreground">Imprévus (5% des dépenses)</span>
+            <span className="text-muted-foreground">Imprévus{tauxImprevus != null ? ` (${tauxImprevus.toLocaleString("fr-FR")} % des dépenses)` : ""}</span>
             <span className="font-medium">{formatFCFA(imprevus)}</span>
           </div>
           <div className="flex justify-between items-center py-2 border-b">
@@ -2369,7 +2371,11 @@ export default function BandeDetailView() {
             const dernierePesee = peseesItems.length > 0 ? peseesItems[peseesItems.length - 1] as any : null;
             const poidsActuelG = dernierePesee?.poidsMoyenG ?? null;
             const sujetsVivantsTotaux = (detail.sujetsRestants || 0) + (totalVendus || 0);
-            const coutRevientKgVif = (poidsActuelG && poidsActuelG > 0 && sujetsVivantsTotaux > 0)
+            // Coût d'aujourd'hui ÷ poids d'aujourd'hui : sans pesée de moins de 7 jours,
+            // le poids ne correspond plus aux coûts et le chiffre n'est pas donné.
+            const peseeAncienne = detail.statut === "active" && dernierePesee != null
+              && getAgeJours(detail.dateDeDepart) - (dernierePesee.ageJours as number) > 7;
+            const coutRevientKgVif = (!peseeAncienne && poidsActuelG && poidsActuelG > 0 && sujetsVivantsTotaux > 0)
               ? Math.round((detail.totalDepenses + detail.chargesFixesTotal) / ((sujetsVivantsTotaux * poidsActuelG) / 1000))
               : null;
 
@@ -2417,6 +2423,9 @@ export default function BandeDetailView() {
                       <p className="text-xs text-muted-foreground">Coût / sujet vivant : {formatFCFA((detail as any).coutParSujetVivant)}</p>
                     )}
                     {coutRevientKgVif && <p className="text-xs text-muted-foreground">Revient / kg vif : {formatFCFA(coutRevientKgVif)}</p>}
+                    {peseeAncienne && (
+                      <p className="text-xs text-warning">Revient / kg vif : pesée à faire (dernière à J{dernierePesee.ageJours})</p>
+                    )}
                   </CardContent>
                 </Card>
                 <Card className="shadow-sm">
@@ -2817,10 +2826,13 @@ export default function BandeDetailView() {
                     <div>
                       <span className="text-muted-foreground text-xs block">IC</span>
                       <span className={`font-semibold text-lg ${
-                        consResp.ic ? ((consResp.ic as number) <= 1.8 ? "text-success" : (consResp.ic as number) <= 2.2 ? "text-warning" : "text-destructive") : ""
+                        consResp.icStatus === "bon" ? "text-success" : consResp.icStatus === "moyen" ? "text-warning" : consResp.icStatus === "mauvais" ? "text-destructive" : ""
                       }`}>
-                        {consResp.ic ? (consResp.ic as number).toFixed(2) : "-"}
+                        {consResp.ic ? (consResp.ic as number).toFixed(2) : "—"}
                       </span>
+                      {(consResp as any).peseeAncienne && (
+                        <span className="block text-xs text-warning mt-0.5">Dernière pesée à J{(consResp as any).ageDernierePesee} : pesez pour calculer l'IC</span>
+                      )}
                     </div>
                     <div>
                       <span className="text-muted-foreground text-xs block">Statut IC</span>
@@ -2829,7 +2841,7 @@ export default function BandeDetailView() {
                         consResp.icStatus === "moyen" ? "bg-warning/10 text-warning" :
                         consResp.icStatus === "mauvais" ? "bg-destructive/10 text-destructive" : "text-muted-foreground"
                       }`}>
-                        {consResp.icStatus ? (consResp.icStatus as string).toUpperCase() : "-"}
+                        {consResp.icStatus === "bon" ? "Bon" : consResp.icStatus === "moyen" ? "Moyen" : consResp.icStatus === "mauvais" ? "Mauvais" : "—"}
                       </span>
                     </div>
                   </div>

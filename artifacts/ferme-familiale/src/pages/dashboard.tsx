@@ -45,6 +45,8 @@ type BandeActiveCard = {
   joursAvantAbattage: number | null;
   dernierPoidsMoyen: number | null;
   dateDernierePesee: string | null;
+  ageDernierePesee?: number | null;
+  peseeAncienne?: boolean;
   icActuel: number | null;
   icStatus: string | null;
   gmqGrams: number | null;
@@ -296,6 +298,9 @@ export default function Dashboard() {
                         </Chiffre>
                         <Chiffre label="Poids">
                           {bande.dernierPoidsMoyen != null ? `${Math.round(bande.dernierPoidsMoyen)} g` : "—"}
+                          {bande.peseeAncienne && bande.ageDernierePesee != null && (
+                            <span className="text-xs text-warning ml-1">à J{bande.ageDernierePesee}</span>
+                          )}
                           {bande.gmqGrams != null && <span className="text-xs text-muted-foreground ml-1">{bande.gmqGrams} g/j</span>}
                         </Chiffre>
                         <Chiffre label="IC" ton={icTon}>{bande.icActuel != null ? bande.icActuel : "—"}</Chiffre>

@@ -2,7 +2,7 @@ import { Router } from "express";
 import { eq, isNull, sql } from "drizzle-orm";
 import { db, financementTable, remboursementsTable, chantiersTable, chantierDepensesTable, chantierDevisLignesTable, bandesTable, bandeDepensesTable, bandeVentesTable, chargesFixesTable, depensesVenteTable, mortaliteJournaliereTable, vaccinationsTable, actifsTable, peseesTable, consommationAlimentTable } from "@workspace/db";
 import { getParam } from "../lib/parametres";
-import { chargesFixesBande, ageEnJours, aujourdhuiISO, dateDuJour, indiceConsommation, statutIC } from "../lib/calculs";
+import { chargesFixesBande, ageEnJours, aujourdhuiISO, dateDuJour, indiceConsommation, statutIC, peseeRecente, alimentJusquA } from "../lib/calculs";
 
 const router = Router();
 
@@ -58,6 +58,8 @@ router.get("/summary", async (req, res) => {
     let joursAvantAbattage: number | null = null;
     let dernierPoidsMoyen: number | null = null;
     let dateDernierePesee: string | null = null;
+    let ageDernierePesee: number | null = null;
+    let peseeAncienne = false;
     let icActuel: number | null = null;
     let icStatus: string | null = null;
     let gmqGrams: number | null = null;
@@ -69,21 +71,25 @@ router.get("/summary", async (req, res) => {
       joursAvantAbattage = Math.max(0, dureeAbattageStandard - ageActuelJours);
 
       const peseesRows = await db.select().from(peseesTable).where(eq(peseesTable.bandeId, bande.id)).orderBy(peseesTable.ageJours);
+      const alimRows = await db.select().from(consommationAlimentTable).where(eq(consommationAlimentTable.bandeId, bande.id));
       if (peseesRows.length > 0) {
         const last = peseesRows[peseesRows.length - 1];
         dernierPoidsMoyen = parseFloat(last.poidsMoyenG);
         dateDernierePesee = last.date;
-        const poidsInitial = peseesRows.length > 1 ? parseFloat(peseesRows[0].poidsMoyenG) : 40;
-        const ageInitial = peseesRows.length > 1 ? peseesRows[0].ageJours : 1;
-        const deltaJours = Math.max(1, last.ageJours - ageInitial);
-        gmqGrams = Math.round((dernierPoidsMoyen - poidsInitial) / deltaJours);
-      }
-
-      const alimRows = await db.select().from(consommationAlimentTable).where(eq(consommationAlimentTable.bandeId, bande.id));
-      const totalAlimKg = alimRows.reduce((s, r) => s + parseFloat(r.quantiteKg), 0);
-      if (dernierPoidsMoyen != null && sujetsVivants > 0) {
-        icActuel = indiceConsommation(totalAlimKg, dernierPoidsMoyen, sujetsVivants);
-        icStatus = await statutIC(icActuel);
+        ageDernierePesee = last.ageJours;
+        // Une pesée de plus de 7 jours ne dit plus rien du lot : pas d'IC ni de gain quotidien.
+        if (peseeRecente(last.ageJours, ageActuelJours)) {
+          const poidsInitial = peseesRows.length > 1 ? parseFloat(peseesRows[0].poidsMoyenG) : 40;
+          const ageInitial = peseesRows.length > 1 ? peseesRows[0].ageJours : 1;
+          const deltaJours = Math.max(1, last.ageJours - ageInitial);
+          gmqGrams = Math.round((dernierPoidsMoyen - poidsInitial) / deltaJours);
+          if (sujetsVivants > 0) {
+            icActuel = indiceConsommation(alimentJusquA(alimRows, last.date), dernierPoidsMoyen, sujetsVivants);
+            icStatus = await statutIC(icActuel);
+          }
+        } else {
+          peseeAncienne = true;
+        }
       }
 
       // Décès saisis aujourd'hui et hier (la saisie du jour arrive souvent le lendemain).
@@ -132,6 +138,8 @@ router.get("/summary", async (req, res) => {
       joursAvantAbattage,
       dernierPoidsMoyen,
       dateDernierePesee,
+      ageDernierePesee,
+      peseeAncienne,
       icActuel,
       icStatus,
       gmqGrams,

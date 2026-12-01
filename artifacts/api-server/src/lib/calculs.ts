@@ -124,3 +124,18 @@ export async function statutIC(ic: number | null): Promise<"bon" | "moyen" | "ma
   if (ic <= icMoyen) return "moyen";
   return "mauvais";
 }
+
+/** Au-delà de ce nombre de jours sans pesée, le poids n'est plus celui des
+ *  oiseaux : IC, gain quotidien et coût par kg vif ne sont plus affichés. */
+export const PESEE_VALIDE_JOURS = 7;
+
+/** Une pesée faite à l'âge `agePesee` décrit-elle encore une bande âgée de `ageActuel` ? */
+export function peseeRecente(agePesee: number, ageActuel: number): boolean {
+  return ageActuel - agePesee <= PESEE_VALIDE_JOURS;
+}
+
+/** Aliment consommé jusqu'à une date incluse : l'IC rapporte l'aliment mangé
+ *  jusqu'au jour de la pesée au poids mesuré ce jour-là. */
+export function alimentJusquA(rows: { date: string; quantiteKg: string }[], date: string): number {
+  return rows.filter((r) => r.date <= date).reduce((s, r) => s + parseFloat(r.quantiteKg), 0);
+}
