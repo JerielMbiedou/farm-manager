@@ -2,6 +2,7 @@ import { Router } from "express";
 import { eq, isNull, sql } from "drizzle-orm";
 import { db, financementTable, remboursementsTable, chantiersTable, chantierDepensesTable, chantierDevisLignesTable, bandesTable, bandeDepensesTable, bandeVentesTable, chargesFixesTable, depensesVenteTable, mortaliteJournaliereTable, vaccinationsTable, actifsTable, peseesTable, consommationAlimentTable } from "@workspace/db";
 import { getParam } from "../lib/parametres";
+import { chargesFixesBande, ageEnJours, aujourdhuiISO, dateDuJour, indiceConsommation, statutIC } from "../lib/calculs";
 
 const router = Router();
 
@@ -29,7 +30,8 @@ router.get("/summary", async (req, res) => {
 
   const icBon = await getParam("ic_bon", 1.8);
   const icMoyen = await getParam("ic_moyen", 2.2);
-  const dureeAbattageStandard = 45;
+  // Durée cible réglée dans Paramètres (45 jours par défaut).
+  const dureeAbattageStandard = await getParam("duree_bande_cible", 45);
   const seuilDemarrage = await getParam("seuil_mortalite_alerte_jour_demarrage", 1);
   const seuilFinition = await getParam("seuil_mortalite_alerte_jour_finition", 0.5);
   let alerteMortaliteActive: { bandeNom: string; tauxJour: number; seuilApplicable: number; date: string; ageJours: number } | null = null;
@@ -43,10 +45,7 @@ router.get("/summary", async (req, res) => {
 
     const totalDepBande = depenses.reduce((s, d) => s + parseFloat(d.quantite) * parseFloat(d.prixUnitaire), 0);
     const totalRecettesBande = ventes.reduce((s, v) => s + v.quantiteVendue * parseFloat(v.prixUnitaire), 0);
-    const loyer = chargesRows.length > 0 ? parseFloat(chargesRows[0].loyer) : 0;
-    const valeurPerdue = parseFloat(bande.valeurMaterielFixe) * (tauxDepreciation / 100);
-    const imprevus = totalDepBande * (tauxImprevus / 100);
-    const chargesTotal = valeurPerdue + imprevus + loyer;
+    const chargesTotal = (await chargesFixesBande(bande, totalDepBande)).total;
     const totalDepVente = depVenteRows.reduce((s, d) => s + parseFloat(d.montant), 0);
     const coutProduction = totalDepBande + chargesTotal;
     const beneficeEstime = totalRecettesBande - totalDepBande - chargesTotal - totalDepVente;
@@ -66,10 +65,7 @@ router.get("/summary", async (req, res) => {
     let derniereAlerte: { tauxJour: number; seuilApplicable: number; date: string; ageJours: number } | null = null;
 
     if (bande.statut === "active") {
-      const startDate = new Date(bande.dateDeDepart + "T00:00:00");
-      const now = new Date();
-      const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      ageActuelJours = Math.max(1, Math.floor((todayMidnight.getTime() - startDate.getTime()) / 86400000) + 1);
+      ageActuelJours = ageEnJours(bande.dateDeDepart);
       joursAvantAbattage = Math.max(0, dureeAbattageStandard - ageActuelJours);
 
       const peseesRows = await db.select().from(peseesTable).where(eq(peseesTable.bandeId, bande.id)).orderBy(peseesTable.ageJours);
@@ -86,27 +82,24 @@ router.get("/summary", async (req, res) => {
       const alimRows = await db.select().from(consommationAlimentTable).where(eq(consommationAlimentTable.bandeId, bande.id));
       const totalAlimKg = alimRows.reduce((s, r) => s + parseFloat(r.quantiteKg), 0);
       if (dernierPoidsMoyen != null && sujetsVivants > 0) {
-        const poidsInitialPoussinG = 40;
-        const gainParSujetKg = Math.max(0, (dernierPoidsMoyen - poidsInitialPoussinG) / 1000);
-        const gainTotalKg = gainParSujetKg * sujetsVivants;
-        if (gainTotalKg > 0) {
-          icActuel = Math.round((totalAlimKg / gainTotalKg) * 100) / 100;
-          if (icActuel < icBon) icStatus = "bon";
-          else if (icActuel <= icMoyen) icStatus = "moyen";
-          else icStatus = "mauvais";
-        }
+        icActuel = indiceConsommation(totalAlimKg, dernierPoidsMoyen, sujetsVivants);
+        icStatus = await statutIC(icActuel);
       }
 
-      const todayStr = todayMidnight.toISOString().split("T")[0];
-      const yMid = new Date(todayMidnight); yMid.setDate(yMid.getDate() - 1);
-      const yStr = yMid.toISOString().split("T")[0];
+      // Décès saisis aujourd'hui et hier (la saisie du jour arrive souvent le lendemain).
+      const todayStr = aujourdhuiISO();
+      const hier = new Date(); hier.setDate(hier.getDate() - 1);
+      const yStr = aujourdhuiISO(hier);
       mortDernieres24h = mortaliteRows
         .filter(m => m.date === todayStr || m.date === yStr)
         .reduce((s, m) => s + m.decesJour, 0);
 
+      // Taux journalier = décès du jour / sujets présents en début de journée,
+      // c'est-à-dire départ − décès antérieurs − ventes antérieures.
+      const vendusAvant = (date: string) => ventes.filter(v => v.date < date).reduce((s, v) => s + v.quantiteVendue, 0);
       let cumul = 0;
       for (const m of mortaliteRows.sort((a, b) => a.ageJours - b.ageJours)) {
-        const vivantsDebut = bande.sujetsDepart - cumul;
+        const vivantsDebut = bande.sujetsDepart - cumul - vendusAvant(m.date);
         const tauxJ = vivantsDebut > 0 ? (m.decesJour / vivantsDebut) * 100 : 0;
         const seuil = m.ageJours <= 21 ? seuilDemarrage : seuilFinition;
         if (tauxJ > seuil) {
@@ -114,7 +107,10 @@ router.get("/summary", async (req, res) => {
         }
         cumul += m.decesJour;
       }
-      if (derniereAlerte && (!alerteMortaliteActive || derniereAlerte.date > alerteMortaliteActive.date)) {
+      // Une alerte ne reste affichée que pendant 7 jours après la journée concernée.
+      const ilYA7Jours = new Date(); ilYA7Jours.setDate(ilYA7Jours.getDate() - 7);
+      const alerteRecente = derniereAlerte != null && derniereAlerte.date >= aujourdhuiISO(ilYA7Jours);
+      if (derniereAlerte && alerteRecente && (!alerteMortaliteActive || derniereAlerte.date > alerteMortaliteActive.date)) {
         alerteMortaliteActive = { bandeNom: bande.nom, ...derniereAlerte };
       }
     }
@@ -178,18 +174,18 @@ router.get("/summary", async (req, res) => {
   for (const bande of bandes) {
     if (bande.statut !== "active") continue;
     const vaccins = await db.select().from(vaccinationsTable).where(eq(vaccinationsTable.bandeId, bande.id));
-    const startDate = new Date(bande.dateDeDepart);
+    const today = aujourdhuiISO();
     for (const v of vaccins) {
       if (v.fait === "oui") continue;
-      const datePrevue = new Date(startDate);
-      datePrevue.setDate(datePrevue.getDate() + v.jourPrevu - 1);
+      // Un vaccin prévu aujourd'hui n'est pas en retard ; il le devient demain.
+      const datePrevue = dateDuJour(bande.dateDeDepart, v.jourPrevu);
       prochainesVaccinations.push({
         bandeId: bande.id,
         bandeNom: bande.nom,
         vaccinId: v.id,
         vaccinNom: v.nom,
-        datePrevue: datePrevue.toISOString().split("T")[0],
-        enRetard: datePrevue < new Date(),
+        datePrevue,
+        enRetard: datePrevue < today,
       });
     }
   }
@@ -257,10 +253,7 @@ router.get("/comparaison-bandes", async (req, res) => {
 
     const totalDepBande = depenses.reduce((s, d) => s + parseFloat(d.quantite) * parseFloat(d.prixUnitaire), 0);
     const totalRecettes = ventes.reduce((s, v) => s + v.quantiteVendue * parseFloat(v.prixUnitaire), 0);
-    const loyer = chargesRows.length > 0 ? parseFloat(chargesRows[0].loyer) : 0;
-    const valeurPerdue = parseFloat(bande.valeurMaterielFixe) * (tauxDepComp / 100);
-    const imprevus = totalDepBande * (tauxImpComp / 100);
-    const chargesTotal = valeurPerdue + imprevus + loyer;
+    const chargesTotal = (await chargesFixesBande(bande, totalDepBande)).total;
     const totalDepVente = depVenteRows.reduce((s, d) => s + parseFloat(d.montant), 0);
     const totalVendus = ventes.reduce((s, v) => s + v.quantiteVendue, 0);
     const totalDeces = mortaliteRows.reduce((s, m) => s + m.decesJour, 0);
@@ -275,7 +268,7 @@ router.get("/comparaison-bandes", async (req, res) => {
     const startDate = new Date(bande.dateDeDepart);
     let dureeJours: number;
     if (bande.statut === "active") {
-      dureeJours = Math.round((Date.now() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+      dureeJours = ageEnJours(bande.dateDeDepart);
     } else if (bande.dateCloture) {
       const cloture = new Date(bande.dateCloture);
       dureeJours = Math.max(1, Math.round((cloture.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)));
@@ -439,10 +432,7 @@ router.get("/finances", async (req, res) => {
     const totalDep = depenses.reduce((s, d) => s + parseFloat(d.quantite) * parseFloat(d.prixUnitaire), 0);
     const totalRec = ventes.reduce((s, v) => s + v.quantiteVendue * parseFloat(v.prixUnitaire), 0);
     const totalDepV = depVenteRows.reduce((s, d) => s + parseFloat(d.montant), 0);
-    const loyer = chargesRows.length > 0 ? parseFloat(chargesRows[0].loyer) : 0;
-    const valeurPerdue = parseFloat(bande.valeurMaterielFixe) * (tauxDepreciation / 100);
-    const imprevus = totalDep * (tauxImprevus / 100);
-    const chargesTotal = valeurPerdue + imprevus + loyer;
+    const chargesTotal = (await chargesFixesBande(bande, totalDep)).total;
     const totalDeces = mortaliteRows.reduce((s, m) => s + m.decesJour, 0);
     const totalVendus = ventes.reduce((s, v) => s + v.quantiteVendue, 0);
     const sujetsRestants = bande.sujetsDepart - totalDeces - totalVendus;

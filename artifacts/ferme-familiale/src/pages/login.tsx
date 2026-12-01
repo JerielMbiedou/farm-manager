@@ -30,7 +30,7 @@ const loginSchema = z.object({
 const registerSchema = z.object({
   nom: z.string().min(2, "Le nom complet est requis"),
   username: z.string().min(3, "Minimum 3 caracteres"),
-  password: z.string().min(6, "Minimum 6 caracteres"),
+  password: z.string().min(6, "Au moins 6 caractères"),
   passwordConfirm: z.string().min(1, "Confirmez le mot de passe"),
 }).refine((data) => data.password === data.passwordConfirm, {
   message: "Les mots de passe ne correspondent pas",
@@ -150,7 +150,7 @@ export default function Login() {
                       <FormControl>
                         <div className="relative">
                           <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                          <Input className="pl-10 h-11 bg-white border-border/80" {...field} />
+                          <Input className="pl-10 h-11 bg-card" {...field} />
                         </div>
                       </FormControl>
                       <FormMessage />
@@ -162,7 +162,7 @@ export default function Login() {
                       <FormControl>
                         <div className="relative">
                           <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                          <Input type="password" className="pl-10 h-11 bg-white border-border/80" {...field} />
+                          <Input type="password" className="pl-10 h-11 bg-card" {...field} />
                         </div>
                       </FormControl>
                       <FormMessage />
@@ -190,28 +190,28 @@ export default function Login() {
                   <FormField control={registerForm.control} name="nom" render={({ field }) => (
                     <FormItem>
                       <FormLabel className="text-sm font-medium" required>Nom complet</FormLabel>
-                      <FormControl><Input placeholder="Ex: Jean Mbiedou" className="h-11 bg-white border-border/80" {...field} /></FormControl>
+                      <FormControl><Input placeholder="Ex: Jean Mbiedou" className="h-11 bg-card" {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )} />
                   <FormField control={registerForm.control} name="username" render={({ field }) => (
                     <FormItem>
                       <FormLabel className="text-sm font-medium" required>Nom d'utilisateur</FormLabel>
-                      <FormControl><Input placeholder="Ex: jean" className="h-11 bg-white border-border/80" {...field} /></FormControl>
+                      <FormControl><Input placeholder="Ex: jean" className="h-11 bg-card" {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )} />
                   <FormField control={registerForm.control} name="password" render={({ field }) => (
                     <FormItem>
                       <FormLabel className="text-sm font-medium" required>Mot de passe</FormLabel>
-                      <FormControl><Input type="password" placeholder="Minimum 6 caracteres" className="h-11 bg-white border-border/80" {...field} /></FormControl>
+                      <FormControl><Input type="password" placeholder="Au moins 6 caractères" className="h-11 bg-card" {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )} />
                   <FormField control={registerForm.control} name="passwordConfirm" render={({ field }) => (
                     <FormItem>
                       <FormLabel className="text-sm font-medium" required>Confirmer le mot de passe</FormLabel>
-                      <FormControl><Input type="password" placeholder="Retapez le mot de passe" className="h-11 bg-white border-border/80" {...field} /></FormControl>
+                      <FormControl><Input type="password" placeholder="Retapez le mot de passe" className="h-11 bg-card" {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )} />

@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { formatFCFA } from "@/lib/format";
 import { Graphique, resumeValeurs } from "@/components/graphique";
 import { BarChart3, Target, Download } from "lucide-react";
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid, Legend, Cell, ReferenceLine } from "recharts";
+import { VERT, LATERITE, NEUTRE } from "@/lib/palette";
 import { useSortable } from "@/lib/use-sortable";
 import { legendeLisible } from "@/lib/chart-legende";
 import { SortableHead } from "@/components/sortable-head";
@@ -66,7 +67,7 @@ export default function ComparaisonBandes() {
             <Card className="shadow-sm">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <BarChart3 className="h-5 w-5 text-muted-foreground" />
+                  
                   Coût / sujet vs Prix de vente moyen
                 </CardTitle>
               </CardHeader>
@@ -77,11 +78,11 @@ export default function ComparaisonBandes() {
                       <BarChart data={chartData}>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
                         <XAxis dataKey="nom" tickLine={false} axisLine={false} tick={{ fill: "hsl(var(--muted-foreground))" }} fontSize={11} />
-                        <YAxis tickLine={false} axisLine={false} tick={{ fill: "hsl(var(--muted-foreground))" }} fontSize={11} tickFormatter={(v) => `${v / 1000}k`} />
+                        <YAxis domain={[(min: number) => Math.min(0, min), (max: number) => Math.max(0, max)]} tickLine={false} axisLine={false} tick={{ fill: "hsl(var(--muted-foreground))" }} fontSize={11} tickFormatter={(v) => `${Math.round(v / 1000).toLocaleString("fr-FR")} k`} />
                         <Tooltip formatter={(value: number) => [formatFCFA(value)]} />
                         <Legend formatter={legendeLisible} />
-                        <Bar dataKey="coutParSujet" fill="hsl(var(--destructive))" name="Coût/sujet" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="prixVenteMoyen" fill="hsl(var(--primary))" name="Prix vente moy." radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="coutParSujet" fill={NEUTRE} name="Coût/sujet" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="prixVenteMoyen" fill={VERT} name="Prix vente moy." radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </Graphique>
@@ -103,9 +104,12 @@ export default function ComparaisonBandes() {
                       <BarChart data={chartData}>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
                         <XAxis dataKey="nom" tickLine={false} axisLine={false} tick={{ fill: "hsl(var(--muted-foreground))" }} fontSize={11} />
-                        <YAxis tickLine={false} axisLine={false} tick={{ fill: "hsl(var(--muted-foreground))" }} fontSize={11} tickFormatter={(v) => `${v / 1000}k`} />
+                        <YAxis domain={[(min: number) => Math.min(0, min), (max: number) => Math.max(0, max)]} tickLine={false} axisLine={false} tick={{ fill: "hsl(var(--muted-foreground))" }} fontSize={11} tickFormatter={(v) => `${Math.round(v / 1000).toLocaleString("fr-FR")} k`} />
                         <Tooltip formatter={(value: number) => [formatFCFA(value), "Bénéfice"]} />
-                        <Bar dataKey="beneficeNet" fill="hsl(var(--chart-2))" name="Bénéfice net" radius={[4, 4, 0, 0]} />
+                        <ReferenceLine y={0} stroke="hsl(var(--border))" />
+                        <Bar dataKey="beneficeNet" name="Bénéfice net" radius={[4, 4, 0, 0]}>
+                          {chartData.map((d: any, i: number) => <Cell key={i} fill={d.beneficeNet >= 0 ? VERT : LATERITE} />)}
+                        </Bar>
                       </BarChart>
                     </ResponsiveContainer>
                   </Graphique>
@@ -116,7 +120,7 @@ export default function ComparaisonBandes() {
 
           <Card className="shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>Tableau comparatif</CardTitle>
+              <CardTitle className="text-base font-semibold">Tableau comparatif</CardTitle>
               <Button size="sm" variant="outline" onClick={handleExportCSV} data-testid="export-csv">
                 <Download className="h-4 w-4 mr-2" /> Exporter CSV
               </Button>

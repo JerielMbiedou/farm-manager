@@ -245,8 +245,8 @@ export default function ScanFiche({ bandeId, bandeStartDate, onDataSaved }: Scan
   return (
     <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) reset(); }}>
       <DialogTrigger asChild>
-        <Button variant="outline" className="gap-2">
-          <Camera className="h-4 w-4" /> Scanner fiche de suivi
+        <Button variant="outline" size="sm" className="gap-2">
+          <Camera className="h-4 w-4" aria-hidden="true" /> Scanner la fiche de suivi
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">

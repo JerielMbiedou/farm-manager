@@ -1,10 +1,12 @@
 import { Router } from "express";
+import { z } from "zod";
 import { db, bandesTable, bandeDepensesTable, bandeVentesTable, chargesFixesTable, chargesFixesPersonnaliseesTable, depensesVenteTable, mortaliteJournaliereTable, peseesTable, consommationAlimentTable, vaccinationsTable, consommationEauTable, traitementsTable, observationsJournalTable, bandeActifsTable, actifsTable, stockAlimentsTable, usersTable } from "@workspace/db";
 import { eq, and, asc, sql } from "drizzle-orm";
 import { logFromRequest } from "./activity-log";
 import { getParam, getParamStr, getVaccinationSchedule, REFERENCE_WEIGHT_CURVE } from "../lib/parametres";
 import { genererAvecReprise, GeminiIndisponible } from "@workspace/integrations-gemini-ai";
 import { validateBody, normalizeDesignation } from "../lib/validate";
+import { montantAlloue, indiceConsommation, statutIC } from "../lib/calculs";
 import {
   bandeCreateSchema,
   bandeUpdateSchema,
@@ -65,14 +67,6 @@ async function calculerAlerteMortalite(
   const tauxJour = vivantsDebutJournee > 0 ? (r.decesJour / vivantsDebutJournee) * 100 : 0;
   const seuilApplicable = r.ageJours <= 21 ? seuilDemarrage : seuilFinition;
   return { tauxJour, seuilApplicable, alerteRouge: tauxJour > seuilApplicable };
-}
-
-function montantAlloue(a: { montantFixe?: string | null; fraction: string; valeur: string; taux: string }): number {
-  if (a.montantFixe !== null && a.montantFixe !== undefined && a.montantFixe !== "") {
-    const fixe = parseFloat(a.montantFixe);
-    if (Number.isFinite(fixe)) return fixe;
-  }
-  return parseFloat(a.valeur) * parseFloat(a.fraction) * (parseFloat(a.taux) / 100);
 }
 
 async function getBandeDetail(id: number) {
@@ -179,7 +173,7 @@ async function getBandeDetail(id: number) {
 
 router.post("/:id/cloture", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  const id = parseInt(req.params.id);
+  const id = parseInt(String(req.params.id));
   const dateCloture = (req.body?.dateCloture as string) || new Date().toISOString().split("T")[0];
   if (!ISO_DATE_RE.test(dateCloture) || isNaN(new Date(dateCloture).getTime())) {
     return res.status(400).json({ message: "Date de clôture invalide (format AAAA-MM-JJ attendu)" });
@@ -210,7 +204,7 @@ router.post("/:id/cloture", async (req, res) => {
 
 router.post("/:id/reouvrir", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  const id = parseInt(req.params.id);
+  const id = parseInt(String(req.params.id));
   const updated = await db.update(bandesTable)
     .set({ statut: "active", dateCloture: null })
     .where(and(eq(bandesTable.id, id), eq(bandesTable.statut, "terminee")))
@@ -431,7 +425,7 @@ router.get("/historique-moyennes", async (_req, res) => {
 });
 
 router.get("/:id", async (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = parseInt(String(req.params.id));
   const detail = await getBandeDetail(id);
   if (!detail) {
     res.status(404).json({ error: "Bande introuvable" });
@@ -442,7 +436,7 @@ router.get("/:id", async (req, res) => {
 
 router.put("/:id", validateBody(bandeUpdateSchema), async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  const id = parseInt(req.params.id);
+  const id = parseInt(String(req.params.id));
   const { nom, dateDeDepart, sujetsDepart, nombreDeces, valeurMaterielFixe, statut } = req.body;
   const updates: Record<string, unknown> = {};
   if (nom !== undefined) updates.nom = nom;
@@ -469,14 +463,14 @@ router.put("/:id", validateBody(bandeUpdateSchema), async (req, res) => {
 
 router.delete("/:id", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  const id = parseInt(req.params.id);
+  const id = parseInt(String(req.params.id));
   await db.delete(bandesTable).where(eq(bandesTable.id, id));
   await logFromRequest(req, "Suppression bande", `ID: ${id}`);
   res.json({ success: true });
 });
 
 router.get("/:id/depenses", async (req, res) => {
-  const bandeId = parseInt(req.params.id);
+  const bandeId = parseInt(String(req.params.id));
   const rows = await db.select().from(bandeDepensesTable).where(eq(bandeDepensesTable.bandeId, bandeId));
   res.json(rows.map(r => ({
     id: r.id,
@@ -491,7 +485,7 @@ router.get("/:id/depenses", async (req, res) => {
 });
 
 router.post("/:id/depenses", validateBody(depenseCreateSchema), async (req, res) => {
-  const bandeId = parseInt(req.params.id);
+  const bandeId = parseInt(String(req.params.id));
   if (!(await requireWriteAccess(req, res))) return;
   if (!(await assertBandeWritable(bandeId, res))) return;
   const { date, designation, categorie, quantite, prixUnitaire } = req.body;
@@ -521,8 +515,8 @@ router.post("/:id/depenses", validateBody(depenseCreateSchema), async (req, res)
 
 router.put("/:id/depenses/:depenseId", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  if (!(await assertBandeWritable(parseInt(req.params.id), res))) return;
-  const depenseId = parseInt(req.params.depenseId);
+  if (!(await assertBandeWritable(parseInt(String(req.params.id)), res))) return;
+  const depenseId = parseInt(String(req.params.depenseId));
   const { date, designation, categorie, quantite, prixUnitaire } = req.body;
   const updates: Record<string, unknown> = {
     designation: normalizeDesignation(designation),
@@ -547,15 +541,15 @@ router.put("/:id/depenses/:depenseId", async (req, res) => {
 
 router.delete("/:id/depenses/:depenseId", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  if (!(await assertBandeWritable(parseInt(req.params.id), res))) return;
-  const depenseId = parseInt(req.params.depenseId);
+  if (!(await assertBandeWritable(parseInt(String(req.params.id)), res))) return;
+  const depenseId = parseInt(String(req.params.depenseId));
   await db.delete(bandeDepensesTable).where(eq(bandeDepensesTable.id, depenseId));
   await logFromRequest(req, "Suppression dépense bande", `ID: ${depenseId}`);
   res.json({ success: true });
 });
 
 router.get("/:id/ventes", async (req, res) => {
-  const bandeId = parseInt(req.params.id);
+  const bandeId = parseInt(String(req.params.id));
   const rows = await db.select().from(bandeVentesTable).where(eq(bandeVentesTable.bandeId, bandeId));
   res.json(rows.map(r => ({
     id: r.id,
@@ -568,7 +562,7 @@ router.get("/:id/ventes", async (req, res) => {
 });
 
 router.post("/:id/ventes", validateBody(venteCreateSchema), async (req, res) => {
-  const bandeId = parseInt(req.params.id);
+  const bandeId = parseInt(String(req.params.id));
   if (!(await requireWriteAccess(req, res))) return;
   if (!(await assertBandeWritable(bandeId, res))) return;
   const { date, quantiteVendue, prixUnitaire } = req.body;
@@ -590,10 +584,10 @@ router.post("/:id/ventes", validateBody(venteCreateSchema), async (req, res) => 
   });
 });
 
-router.put("/:id/ventes/:venteId", async (req, res) => {
+router.put("/:id/ventes/:venteId", validateBody(venteCreateSchema), async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  if (!(await assertBandeWritable(parseInt(req.params.id), res))) return;
-  const venteId = parseInt(req.params.venteId);
+  if (!(await assertBandeWritable(parseInt(String(req.params.id)), res))) return;
+  const venteId = parseInt(String(req.params.venteId));
   const { date, quantiteVendue, prixUnitaire } = req.body;
   const rows = await db.update(bandeVentesTable).set({
     date,
@@ -613,15 +607,15 @@ router.put("/:id/ventes/:venteId", async (req, res) => {
 
 router.delete("/:id/ventes/:venteId", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  if (!(await assertBandeWritable(parseInt(req.params.id), res))) return;
-  const venteId = parseInt(req.params.venteId);
+  if (!(await assertBandeWritable(parseInt(String(req.params.id)), res))) return;
+  const venteId = parseInt(String(req.params.venteId));
   await db.delete(bandeVentesTable).where(eq(bandeVentesTable.id, venteId));
   await logFromRequest(req, "Suppression vente bande", `ID: ${venteId}`);
   res.json({ success: true });
 });
 
 router.get("/:id/charges-fixes", async (req, res) => {
-  const bandeId = parseInt(req.params.id);
+  const bandeId = parseInt(String(req.params.id));
   const bandeRows = await db.select().from(bandesTable).where(eq(bandesTable.id, bandeId));
   if (bandeRows.length === 0) {
     res.status(404).json({ error: "Bande introuvable" });
@@ -657,8 +651,8 @@ router.get("/:id/charges-fixes", async (req, res) => {
 
 router.put("/:id/charges-fixes", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  if (!(await assertBandeWritable(parseInt(req.params.id), res))) return;
-  const bandeId = parseInt(req.params.id);
+  if (!(await assertBandeWritable(parseInt(String(req.params.id)), res))) return;
+  const bandeId = parseInt(String(req.params.id));
   const { loyer } = req.body;
 
   const bandeRows = await db.select().from(bandesTable).where(eq(bandesTable.id, bandeId));
@@ -691,7 +685,7 @@ router.put("/:id/charges-fixes", async (req, res) => {
 });
 
 router.get("/:id/depenses-vente", async (req, res) => {
-  const bandeId = parseInt(req.params.id);
+  const bandeId = parseInt(String(req.params.id));
   const rows = await db.select().from(depensesVenteTable).where(eq(depensesVenteTable.bandeId, bandeId));
   res.json(rows.map(r => ({
     id: r.id,
@@ -703,8 +697,8 @@ router.get("/:id/depenses-vente", async (req, res) => {
 
 router.post("/:id/depenses-vente", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  if (!(await assertBandeWritable(parseInt(req.params.id), res))) return;
-  const bandeId = parseInt(req.params.id);
+  if (!(await assertBandeWritable(parseInt(String(req.params.id)), res))) return;
+  const bandeId = parseInt(String(req.params.id));
   const { designation, montant } = req.body;
   const rows = await db.insert(depensesVenteTable).values({ bandeId, designation, montant: String(montant) }).returning();
   const r = rows[0];
@@ -713,8 +707,8 @@ router.post("/:id/depenses-vente", async (req, res) => {
 
 router.put("/:id/depenses-vente/:depenseId", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  if (!(await assertBandeWritable(parseInt(req.params.id), res))) return;
-  const depenseId = parseInt(req.params.depenseId);
+  if (!(await assertBandeWritable(parseInt(String(req.params.id)), res))) return;
+  const depenseId = parseInt(String(req.params.depenseId));
   const { designation, montant } = req.body;
   const rows = await db.update(depensesVenteTable).set({ designation, montant: String(montant) }).where(eq(depensesVenteTable.id, depenseId)).returning();
   const r = rows[0];
@@ -723,14 +717,14 @@ router.put("/:id/depenses-vente/:depenseId", async (req, res) => {
 
 router.delete("/:id/depenses-vente/:depenseId", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  if (!(await assertBandeWritable(parseInt(req.params.id), res))) return;
-  const depenseId = parseInt(req.params.depenseId);
+  if (!(await assertBandeWritable(parseInt(String(req.params.id)), res))) return;
+  const depenseId = parseInt(String(req.params.depenseId));
   await db.delete(depensesVenteTable).where(eq(depensesVenteTable.id, depenseId));
   res.json({ success: true });
 });
 
 router.get("/:id/mortalite", async (req, res) => {
-  const bandeId = parseInt(req.params.id);
+  const bandeId = parseInt(String(req.params.id));
   const rows = await db.select().from(mortaliteJournaliereTable).where(eq(mortaliteJournaliereTable.bandeId, bandeId)).orderBy(mortaliteJournaliereTable.ageJours);
   const bande = (await db.select().from(bandesTable).where(eq(bandesTable.id, bandeId)))[0];
   if (!bande) { res.status(404).json({ error: "Bande introuvable" }); return; }
@@ -762,7 +756,7 @@ router.get("/:id/mortalite", async (req, res) => {
 });
 
 router.post("/:id/mortalite", validateBody(mortaliteCreateSchema), async (req, res) => {
-  const bandeId = parseInt(req.params.id);
+  const bandeId = parseInt(String(req.params.id));
   if (!(await requireWriteAccess(req, res))) return;
   if (!(await assertBandeWritable(bandeId, res))) return;
   const { date, ageJours, decesJour } = req.body;
@@ -814,8 +808,8 @@ router.put("/:id/mortalite/:mortaliteId", validateBody(mortaliteCreateSchema), a
 
 router.delete("/:id/mortalite/:mortaliteId", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  if (!(await assertBandeWritable(parseInt(req.params.id), res))) return;
-  const mortaliteId = parseInt(req.params.mortaliteId);
+  if (!(await assertBandeWritable(parseInt(String(req.params.id)), res))) return;
+  const mortaliteId = parseInt(String(req.params.mortaliteId));
   const existing = await db.select().from(mortaliteJournaliereTable).where(eq(mortaliteJournaliereTable.id, mortaliteId));
   if (existing.length > 0) {
     const bandeId = existing[0].bandeId;
@@ -830,7 +824,7 @@ router.delete("/:id/mortalite/:mortaliteId", async (req, res) => {
 });
 
 router.get("/:id/pesees", async (req, res) => {
-  const bandeId = parseInt(req.params.id);
+  const bandeId = parseInt(String(req.params.id));
   const rows = await db.select().from(peseesTable).where(eq(peseesTable.bandeId, bandeId)).orderBy(peseesTable.ageJours);
   const seuilPoids = await getParam("seuil_poids_alerte", 90);
   res.json(rows.map(r => {
@@ -857,7 +851,7 @@ router.get("/:id/pesees", async (req, res) => {
 });
 
 router.post("/:id/pesees", validateBody(peseeCreateSchema), async (req, res) => {
-  const bandeId = parseInt(req.params.id);
+  const bandeId = parseInt(String(req.params.id));
   if (!(await requireWriteAccess(req, res))) return;
   if (!(await assertBandeWritable(bandeId, res))) return;
   const { date, ageJours, poidsMoyenG, poidsMinG, poidsMaxG, objectifPoidsG } = req.body;
@@ -887,35 +881,26 @@ router.post("/:id/pesees", validateBody(peseeCreateSchema), async (req, res) => 
 
 router.delete("/:id/pesees/:peseeId", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  if (!(await assertBandeWritable(parseInt(req.params.id), res))) return;
-  await db.delete(peseesTable).where(eq(peseesTable.id, parseInt(req.params.peseeId)));
+  if (!(await assertBandeWritable(parseInt(String(req.params.id)), res))) return;
+  await db.delete(peseesTable).where(eq(peseesTable.id, parseInt(String(req.params.peseeId))));
   res.json({ success: true });
 });
 
 router.get("/:id/consommation", async (req, res) => {
-  const bandeId = parseInt(req.params.id);
+  const bandeId = parseInt(String(req.params.id));
   const rows = await db.select().from(consommationAlimentTable).where(eq(consommationAlimentTable.bandeId, bandeId)).orderBy(consommationAlimentTable.date);
   const pesees = await db.select().from(peseesTable).where(eq(peseesTable.bandeId, bandeId)).orderBy(peseesTable.ageJours);
   const bande = (await db.select().from(bandesTable).where(eq(bandesTable.id, bandeId)))[0];
 
   const totalAlimentKg = rows.reduce((s, r) => s + parseFloat(r.quantiteKg), 0);
+  // Même formule que le tableau de bord (lib/calculs.ts) : gain depuis le poussin,
+  // sur tous les sujets nourris (vendus compris), décès exclus.
   let ic: number | null = null;
-  let icStatus: string | null = null;
   if (pesees.length > 0 && bande) {
     const dernierPoids = parseFloat(pesees[pesees.length - 1].poidsMoyenG);
-    const totalVendusIC = await db.select({ total: sql<number>`sum(quantite_vendue)` }).from(bandeVentesTable).where(eq(bandeVentesTable.bandeId, bandeId));
-    const venduCount = Number(totalVendusIC[0]?.total || 0);
-    const sujetsRestants = bande.sujetsDepart - bande.nombreDeces - venduCount;
-    const poidsGagneTotal = (dernierPoids / 1000) * sujetsRestants;
-    if (poidsGagneTotal > 0) {
-      ic = Math.round((totalAlimentKg / poidsGagneTotal) * 100) / 100;
-      const icBon = await getParam("ic_bon", 1.8);
-      const icMoyen = await getParam("ic_moyen", 2.2);
-      if (ic < icBon) icStatus = "bon";
-      else if (ic <= icMoyen) icStatus = "moyen";
-      else icStatus = "mauvais";
-    }
+    ic = indiceConsommation(totalAlimentKg, dernierPoids, bande.sujetsDepart - bande.nombreDeces);
   }
+  const icStatus = await statutIC(ic);
 
   res.json({
     entries: rows.map(r => ({ id: r.id, bandeId: r.bandeId, date: r.date, quantiteKg: parseFloat(r.quantiteKg) })),
@@ -935,7 +920,7 @@ function typeAlimentToDesignation(type?: string | null): string {
 }
 
 router.post("/:id/consommation", async (req, res) => {
-  const bandeId = parseInt(req.params.id);
+  const bandeId = parseInt(String(req.params.id));
   if (!(await requireWriteAccess(req, res))) return;
   if (!(await assertBandeWritable(bandeId, res))) return;
   const { date, quantiteKg, typeAliment, designation } = req.body as {
@@ -975,13 +960,13 @@ router.post("/:id/consommation", async (req, res) => {
 
 router.delete("/:id/consommation/:consId", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  if (!(await assertBandeWritable(parseInt(req.params.id), res))) return;
-  await db.delete(consommationAlimentTable).where(eq(consommationAlimentTable.id, parseInt(req.params.consId)));
+  if (!(await assertBandeWritable(parseInt(String(req.params.id)), res))) return;
+  await db.delete(consommationAlimentTable).where(eq(consommationAlimentTable.id, parseInt(String(req.params.consId))));
   res.json({ success: true });
 });
 
 router.get("/:id/vaccinations", async (req, res) => {
-  const bandeId = parseInt(req.params.id);
+  const bandeId = parseInt(String(req.params.id));
   let rows = await db.select().from(vaccinationsTable).where(eq(vaccinationsTable.bandeId, bandeId)).orderBy(vaccinationsTable.jourPrevu);
   if (rows.length === 0) {
     const schedule = await getVaccinationSchedule();
@@ -1006,10 +991,10 @@ router.get("/:id/vaccinations", async (req, res) => {
 });
 
 router.put("/:id/vaccinations/:vaccId", async (req, res) => {
-  const bandeId = parseInt(req.params.id);
+  const bandeId = parseInt(String(req.params.id));
   if (!(await requireWriteAccess(req, res))) return;
   if (!(await assertBandeWritable(bandeId, res))) return;
-  const vaccId = parseInt(req.params.vaccId);
+  const vaccId = parseInt(String(req.params.vaccId));
   const { fait, dateFait, commentaire } = req.body;
   const updates: Record<string, unknown> = {};
   if (fait !== undefined) updates.fait = fait;
@@ -1031,7 +1016,7 @@ router.put("/:id/vaccinations/:vaccId", async (req, res) => {
 
 router.post("/:id/vaccinations", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  const bandeId = parseInt(req.params.id);
+  const bandeId = parseInt(String(req.params.id));
   const { jourPrevu, nom, description } = req.body;
   const rows = await db.insert(vaccinationsTable).values({ bandeId, jourPrevu, nom, description: description || null, fait: "non" }).returning();
   const r = rows[0];
@@ -1042,7 +1027,7 @@ router.post("/:id/vaccinations", async (req, res) => {
 });
 
 router.get("/:id/consommation-eau", async (req, res) => {
-  const bandeId = parseInt(req.params.id);
+  const bandeId = parseInt(String(req.params.id));
   const rows = await db.select().from(consommationEauTable).where(eq(consommationEauTable.bandeId, bandeId)).orderBy(consommationEauTable.ageJours);
   res.json(rows.map(r => ({
     id: r.id, bandeId: r.bandeId, date: r.date, ageJours: r.ageJours,
@@ -1052,7 +1037,7 @@ router.get("/:id/consommation-eau", async (req, res) => {
 
 router.post("/:id/consommation-eau", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  const bandeId = parseInt(req.params.id);
+  const bandeId = parseInt(String(req.params.id));
   const { date, ageJours, quantiteLitres } = req.body;
   const rows = await db.insert(consommationEauTable).values({
     bandeId, date, ageJours, quantiteLitres: String(quantiteLitres),
@@ -1066,13 +1051,13 @@ router.post("/:id/consommation-eau", async (req, res) => {
 
 router.delete("/:id/consommation-eau/:eauId", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  const bandeId = parseInt(req.params.id);
-  await db.delete(consommationEauTable).where(and(eq(consommationEauTable.id, parseInt(req.params.eauId)), eq(consommationEauTable.bandeId, bandeId)));
+  const bandeId = parseInt(String(req.params.id));
+  await db.delete(consommationEauTable).where(and(eq(consommationEauTable.id, parseInt(String(req.params.eauId))), eq(consommationEauTable.bandeId, bandeId)));
   res.json({ success: true });
 });
 
 router.get("/:id/traitements", async (req, res) => {
-  const bandeId = parseInt(req.params.id);
+  const bandeId = parseInt(String(req.params.id));
   const rows = await db.select().from(traitementsTable).where(eq(traitementsTable.bandeId, bandeId)).orderBy(traitementsTable.ageJours);
   res.json(rows.map(r => ({
     id: r.id, bandeId: r.bandeId, date: r.date, ageJours: r.ageJours,
@@ -1082,7 +1067,7 @@ router.get("/:id/traitements", async (req, res) => {
 
 router.post("/:id/traitements", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  const bandeId = parseInt(req.params.id);
+  const bandeId = parseInt(String(req.params.id));
   const { date, ageJours, produit, type, dosage, observations } = req.body;
   const rows = await db.insert(traitementsTable).values({
     bandeId, date, ageJours, produit, type: type || "traitement",
@@ -1097,13 +1082,13 @@ router.post("/:id/traitements", async (req, res) => {
 
 router.delete("/:id/traitements/:traitId", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  const bandeId = parseInt(req.params.id);
-  await db.delete(traitementsTable).where(and(eq(traitementsTable.id, parseInt(req.params.traitId)), eq(traitementsTable.bandeId, bandeId)));
+  const bandeId = parseInt(String(req.params.id));
+  await db.delete(traitementsTable).where(and(eq(traitementsTable.id, parseInt(String(req.params.traitId))), eq(traitementsTable.bandeId, bandeId)));
   res.json({ success: true });
 });
 
 router.get("/:id/observations", async (req, res) => {
-  const bandeId = parseInt(req.params.id);
+  const bandeId = parseInt(String(req.params.id));
   const rows = await db.select().from(observationsJournalTable).where(eq(observationsJournalTable.bandeId, bandeId)).orderBy(observationsJournalTable.ageJours);
   res.json(rows.map(r => ({
     id: r.id, bandeId: r.bandeId, date: r.date, ageJours: r.ageJours, contenu: r.contenu,
@@ -1112,7 +1097,7 @@ router.get("/:id/observations", async (req, res) => {
 
 router.post("/:id/observations", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  const bandeId = parseInt(req.params.id);
+  const bandeId = parseInt(String(req.params.id));
   const { date, ageJours, contenu } = req.body;
   const rows = await db.insert(observationsJournalTable).values({
     bandeId, date, ageJours, contenu,
@@ -1125,15 +1110,15 @@ router.post("/:id/observations", async (req, res) => {
 
 router.delete("/:id/observations/:obsId", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  const bandeId = parseInt(req.params.id);
-  await db.delete(observationsJournalTable).where(and(eq(observationsJournalTable.id, parseInt(req.params.obsId)), eq(observationsJournalTable.bandeId, bandeId)));
+  const bandeId = parseInt(String(req.params.id));
+  await db.delete(observationsJournalTable).where(and(eq(observationsJournalTable.id, parseInt(String(req.params.obsId))), eq(observationsJournalTable.bandeId, bandeId)));
   res.json({ success: true });
 });
 
 router.post("/:id/parse-fiche", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
   try {
-    const bandeId = parseInt(req.params.id);
+    const bandeId = parseInt(String(req.params.id));
     const bandes = await db.select().from(bandesTable).where(eq(bandesTable.id, bandeId));
     if (!bandes.length) { res.status(404).json({ error: "Bande introuvable" }); return; }
     const bande = bandes[0];
@@ -1222,10 +1207,139 @@ Règles:
   }
 });
 
+// ── Fiche de ventes manuscrite ────────────────────────────────────────────
+// Une photo de feuilles « Sortie N — date » avec Quantité × Prix unitaire = Prix total.
+// L'IA lit les lignes ; le serveur refait les calculs et signale ce qui ne colle pas.
+router.post("/:id/parse-ventes", async (req, res) => {
+  if (!(await requireWriteAccess(req, res))) return;
+  try {
+    const bandeId = parseInt(String(req.params.id));
+    const bandes = await db.select().from(bandesTable).where(eq(bandesTable.id, bandeId));
+    if (!bandes.length) { res.status(404).json({ error: "Bande introuvable" }); return; }
+    const bande = bandes[0];
+
+    const { imageBase64, mimeType } = req.body;
+    if (!imageBase64 || !mimeType) { res.status(400).json({ error: "Image requise" }); return; }
+
+    const prompt = `Tu lis une photo de fiches de vente manuscrites d'une ferme de poulets de chair au Cameroun.
+La bande a démarré le ${bande.dateDeDepart}. Les ventes ont lieu après cette date.
+
+La photo peut contenir PLUSIEURS fiches. Chaque fiche a :
+- un en-tête « Sortie N » (N = nombre total de poulets sortis ce jour-là), et une date écrite comme « Samedi 03-10-26 » (jour-mois-année, année sur 2 chiffres = 20xx)
+- un tableau à trois colonnes : Quantité | Prix unitaire | Prix total
+- un total général en bas de la colonne Prix total (souvent suivi de « F » ou « f »)
+
+Retourne UNIQUEMENT ce JSON :
+{
+  "fiches": [
+    {
+      "date": "YYYY-MM-DD",
+      "sortie": number | null,
+      "lignes": [ { "quantite": number, "prixUnitaire": number, "prixTotal": number | null } ],
+      "totalGeneral": number | null
+    }
+  ]
+}
+
+Règles :
+- Recopie les chiffres tels qu'écrits, sans les corriger. Les prix sont en FCFA, sans séparateur de milliers.
+- Une valeur barrée et réécrite : garde la valeur réécrite.
+- Ignore les fiches coupées par le bord de la photo dont les lignes sont illisibles.
+- Si une cellule est illisible, mets null.`;
+
+    const response = await genererAvecReprise({
+      contents: [{ role: "user", parts: [{ inlineData: { mimeType, data: imageBase64 } }, { text: prompt }] }],
+      config: { responseMimeType: "application/json", maxOutputTokens: 8192 },
+    });
+
+    let parsed: any = null;
+    const raw = response.text ?? "{}";
+    try { parsed = JSON.parse(raw); } catch {
+      const m = raw.match(/\{[\s\S]*\}/);
+      if (m) { try { parsed = JSON.parse(m[0].replace(/,\s*([\]}])/g, "$1")); } catch {} }
+    }
+    const fichesBrutes: any[] = Array.isArray(parsed?.fiches) ? parsed.fiches : [];
+
+    const existantes = await db.select().from(bandeVentesTable).where(eq(bandeVentesTable.bandeId, bandeId));
+    const num = (v: unknown): number | null => {
+      if (v == null || v === "") return null;
+      const n = typeof v === "string" ? parseFloat(v.replace(/[\s.]/g, "").replace(",", ".")) : Number(v);
+      return Number.isFinite(n) ? n : null;
+    };
+
+    const fiches = fichesBrutes.map((f) => {
+      const date = typeof f.date === "string" && ISO_DATE_RE.test(f.date) ? f.date : null;
+      const lignes = (Array.isArray(f.lignes) ? f.lignes : []).map((l: any) => {
+        const quantite = num(l.quantite);
+        const prixUnitaire = num(l.prixUnitaire);
+        const prixTotalLu = num(l.prixTotal);
+        const calcule = quantite != null && prixUnitaire != null ? quantite * prixUnitaire : null;
+        const dejaSaisie = date != null && quantite != null && prixUnitaire != null && existantes.some(
+          (v) => v.date === date && v.quantiteVendue === quantite && parseFloat(v.prixUnitaire) === prixUnitaire,
+        );
+        return {
+          quantite,
+          prixUnitaire,
+          prixTotalLu,
+          ecartLigne: calcule != null && prixTotalLu != null && Math.abs(calcule - prixTotalLu) >= 1,
+          dejaSaisie,
+        };
+      });
+      const totalCalcule = lignes.reduce((s: number, l: any) => s + (l.quantite ?? 0) * (l.prixUnitaire ?? 0), 0);
+      const quantiteCalculee = lignes.reduce((s: number, l: any) => s + (l.quantite ?? 0), 0);
+      const totalGeneralLu = num(f.totalGeneral);
+      const sortieLue = num(f.sortie);
+      return {
+        date,
+        lignes,
+        totalGeneralLu,
+        totalCalcule,
+        ecartTotal: totalGeneralLu != null && Math.abs(totalGeneralLu - totalCalcule) >= 1,
+        sortieLue,
+        quantiteCalculee,
+        ecartSortie: sortieLue != null && sortieLue !== quantiteCalculee,
+        avantDepart: date != null && date < (bande.dateDeDepart as string),
+      };
+    });
+
+    res.json({ fiches, dateDeDepart: bande.dateDeDepart });
+  } catch (e: any) {
+    req.log.error({ err: e }, "parse-ventes error");
+    if (e instanceof GeminiIndisponible) {
+      res.status(503).json({ error: "Le service de lecture (Google Gemini) est saturé en ce moment. Réessayez dans quelques minutes." });
+      return;
+    }
+    res.status(500).json({ error: "Lecture impossible. Réessayez avec une photo plus nette, prise bien à plat." });
+  }
+});
+
+const importVentesSchema = z.object({
+  ventes: z.array(venteCreateSchema).min(1, "Aucune vente à enregistrer").max(200),
+});
+
+router.post("/:id/import-ventes", validateBody(importVentesSchema), async (req, res) => {
+  if (!(await requireWriteAccess(req, res))) return;
+  const bandeId = parseInt(String(req.params.id));
+  if (!(await assertBandeWritable(bandeId, res))) return;
+  const { ventes } = req.body as z.infer<typeof importVentesSchema>;
+  await db.transaction(async (tx) => {
+    await tx.insert(bandeVentesTable).values(ventes.map((v) => ({
+      bandeId,
+      date: v.date,
+      quantiteVendue: v.quantiteVendue,
+      prixUnitaire: String(v.prixUnitaire),
+    })));
+  });
+  const sujets = ventes.reduce((s, v) => s + v.quantiteVendue, 0);
+  const montant = ventes.reduce((s, v) => s + v.quantiteVendue * v.prixUnitaire, 0);
+  await logFromRequest(req, "Import fiche de ventes", `${ventes.length} lignes, ${sujets} sujets, ${montant} FCFA`);
+  res.status(201).json({ importees: ventes.length, sujets, montant });
+});
+
 router.post("/:id/import-fiche", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
   try {
-    const bandeId = parseInt(req.params.id);
+    const bandeId = parseInt(String(req.params.id));
     const { jours } = req.body as { jours: Array<{date: string; ageJours: number; decesJour: number; alimentKg: number; eauLitres: number; poidsMinG?: number | null; poidsMaxG?: number | null; traitement?: string | null}> };
     if (!Array.isArray(jours) || !jours.length) { res.status(400).json({ error: "Aucune donnée à importer" }); return; }
 
@@ -1272,7 +1386,7 @@ router.post("/:id/import-fiche", async (req, res) => {
 });
 
 router.get("/:id/actifs", async (req, res) => {
-  const bandeId = parseInt(req.params.id);
+  const bandeId = parseInt(String(req.params.id));
   const allocations = await db.select().from(bandeActifsTable).where(eq(bandeActifsTable.bandeId, bandeId));
   const result = await Promise.all(allocations.map(async (a) => {
     const actifRows = await db.select().from(actifsTable).where(eq(actifsTable.id, a.actifId));
@@ -1309,7 +1423,7 @@ router.get("/:id/actifs", async (req, res) => {
 
 router.post("/:id/actifs", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  const bandeId = parseInt(req.params.id);
+  const bandeId = parseInt(String(req.params.id));
   const { actifId, fractionUtilisee, montantFixe } = req.body;
   if (!actifId) return res.status(400).json({ message: "actifId requis" });
   const fixe = normaliseMontantFixe(montantFixe);
@@ -1325,7 +1439,7 @@ router.post("/:id/actifs", async (req, res) => {
 
 router.put("/:id/actifs/:allocationId", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  const allocationId = parseInt(req.params.allocationId);
+  const allocationId = parseInt(String(req.params.allocationId));
   const { fractionUtilisee, montantFixe } = req.body;
   const fixe = normaliseMontantFixe(montantFixe);
   if (fixe === "invalide") return res.status(400).json({ message: "Montant fixe invalide (nombre positif attendu)" });
@@ -1340,14 +1454,14 @@ router.put("/:id/actifs/:allocationId", async (req, res) => {
 
 router.delete("/:id/actifs/:allocationId", async (req, res) => {
   if (!(await requireWriteAccess(req, res))) return;
-  const allocationId = parseInt(req.params.allocationId);
+  const allocationId = parseInt(String(req.params.allocationId));
   await db.delete(bandeActifsTable).where(eq(bandeActifsTable.id, allocationId));
   res.json({ success: true });
 });
 
 // ─── Charges fixes personnalisées (par bande) ─────────────────────────
 router.get("/:id/charges-fixes-custom", async (req, res) => {
-  const bandeId = parseInt(req.params.id);
+  const bandeId = parseInt(String(req.params.id));
   if (Number.isNaN(bandeId)) { res.status(400).json({ message: "ID invalide" }); return; }
   const charges = await db
     .select()

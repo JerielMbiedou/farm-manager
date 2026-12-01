@@ -68,6 +68,9 @@ import { usePaged } from "@/lib/use-paged";
 import { DataPagination } from "@/components/data-pagination";
 import { Plus, Pencil, Trash2, ArrowLeft, Receipt, ShoppingCart, Info, CheckSquare, Skull, Scale, Wheat, Syringe, Check, Download, Droplets, Pill, BookOpen, ChevronDown, ChevronRight, Search, CheckCircle2, Lock, RotateCcw, FileText, Menu, ClipboardList } from "lucide-react";
 import { SERIES, VERT, LATERITE, NEUTRE } from "@/lib/palette";
+import ScanVentes from "@/components/scan-ventes";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { ChampsQuantitePrix } from "@/components/champs-quantite-prix";
 import { Link } from "wouter";
 import { BandeDetail } from "@workspace/api-client-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, BarChart, Bar, PieChart, Pie, Cell, ComposedChart, Area } from "recharts";
@@ -470,7 +473,7 @@ function DepensesGroupedTable({
               )}
               <TableRow className="bg-primary/5">
                 <TableCell colSpan={5} className="font-semibold">
-                  {chargesFixesFiltrees.length > 0 ? "COÛT TOTAL" : "Total Dépenses"}
+                  {chargesFixesFiltrees.length > 0 ? "Coût total" : "Total des dépenses"}
                 </TableCell>
                 <TableCell className="text-right font-semibold text-primary">{formatFCFA(filteredTotal + chargesFixesTotal)}</TableCell>
                 {!isReadOnly && <TableCell></TableCell>}
@@ -1009,7 +1012,7 @@ function BandeChargesFixesPanel({ bandeId, isReadOnly, chargesFixes, detail }: {
             <span className="font-medium">{formatFCFA(totalChargesCustom)}</span>
           </div>
           <div className="flex justify-between items-center pt-2 font-semibold text-base">
-            <span>TOTAL CHARGES FIXES</span>
+            <span>Total des charges fixes</span>
             <span className="text-destructive">{formatFCFA(chargesFixesTotalServer)}</span>
           </div>
           <p className="text-xs text-muted-foreground italic pt-1">
@@ -1398,13 +1401,13 @@ function ClotureBandeDialog({ detail, isReopen }: { detail: any; isReopen?: bool
 // Onglets de la fiche bande, dans l'ordre d'usage : le suivi quotidien d'abord,
 // l'argent ensuite. Une seule liste pour la barre (bureau) et la feuille (mobile).
 const ONGLETS_BANDE: Array<{ value: string; label: string; icon: typeof Info; groupe: string }> = [
-  { value: "resume", label: "Résumé", icon: Info, groupe: "" },
-  { value: "mortalite", label: "Mortalité", icon: Skull, groupe: "Suivi quotidien" },
-  { value: "pesees", label: "Pesées & IC", icon: Scale, groupe: "Suivi quotidien" },
-  { value: "eau", label: "Eau", icon: Droplets, groupe: "Suivi quotidien" },
-  { value: "vaccinations", label: "Vaccins", icon: Syringe, groupe: "Suivi quotidien" },
-  { value: "traitements", label: "Traitements", icon: Pill, groupe: "Suivi quotidien" },
-  { value: "journal", label: "Journal", icon: BookOpen, groupe: "Suivi quotidien" },
+  { value: "resume", label: "Vue d'ensemble", icon: Info, groupe: "" },
+  { value: "mortalite", label: "Mortalité", icon: Skull, groupe: "Élevage" },
+  { value: "pesees", label: "Pesées & IC", icon: Scale, groupe: "Élevage" },
+  { value: "eau", label: "Eau", icon: Droplets, groupe: "Élevage" },
+  { value: "vaccinations", label: "Vaccins", icon: Syringe, groupe: "Élevage" },
+  { value: "traitements", label: "Traitements", icon: Pill, groupe: "Élevage" },
+  { value: "journal", label: "Journal", icon: BookOpen, groupe: "Élevage" },
   { value: "depenses", label: "Dépenses", icon: Receipt, groupe: "Argent" },
   { value: "ventes", label: "Ventes", icon: ShoppingCart, groupe: "Argent" },
   { value: "charges", label: "Charges", icon: CheckSquare, groupe: "Argent" },
@@ -1917,6 +1920,7 @@ export default function BandeDetailView() {
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
       <div className="flex items-center gap-4">
         <Link href="/bandes" aria-label="Retour aux bandes" className={buttonVariants({ variant: "outline", size: "icon", className: "h-8 w-8" })}>
           <ArrowLeft className="h-4 w-4" />
@@ -1934,6 +1938,79 @@ export default function BandeDetailView() {
           </p>
         </div>
       </div>
+      <div className="flex flex-wrap items-center gap-2">
+            {!isReadOnly && detail.statut === "active" && (
+              <Button
+                size="sm"
+                className="gap-2"
+                onClick={() => setJournalOpen(true)}
+                data-testid="button-saisir-journee"
+              >
+                <ClipboardList className="h-4 w-4" aria-hidden="true" />
+                Saisir la journée
+              </Button>
+            )}
+            {!isReadOnly && <ScanFiche
+              bandeId={detail.id}
+              bandeStartDate={detail.dateDeDepart}
+              onDataSaved={() => {
+                queryClient.invalidateQueries({ queryKey: getGetBandeMortaliteQueryKey(detail.id) });
+                queryClient.invalidateQueries({ queryKey: getGetBandeConsommationQueryKey(detail.id) });
+                queryClient.invalidateQueries({ queryKey: getGetBandePeseesQueryKey(detail.id) });
+                queryClient.invalidateQueries({ queryKey: getGetBandeQueryKey(detail.id) });
+                queryClient.invalidateQueries({ queryKey: ["consommation-eau", detail.id] });
+                queryClient.invalidateQueries({ queryKey: ["traitements", detail.id] });
+                queryClient.invalidateQueries({ queryKey: ["observations", detail.id] });
+              }}
+            />}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-2">
+                  <Download className="h-4 w-4" aria-hidden="true" /> Exporter <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={() => generateRapportBande(
+                  detail,
+                  depenses || [],
+                  ventes || [],
+                  chargesFixes,
+                  mortaliteItems,
+                  peseesItems,
+                  consResp,
+                  (eauData as any) || [],
+                  (traitementsData as any) || [],
+                  (vaccinationsData as any) || [],
+                )}>
+                  <FileText className="h-4 w-4" aria-hidden="true" /> Rapport complet (PDF)
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => exportBandePDF(detail, depenses || [], ventes || [], chargesFixes, mortaliteItems, peseesItems, consResp)}>
+                  <Download className="h-4 w-4" aria-hidden="true" /> Synthèse (PDF)
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => exportBandeExcel(detail, depenses || [], ventes || [], chargesFixes)}>
+                  <Download className="h-4 w-4" aria-hidden="true" /> Tableur (Excel)
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            {!isReadOnly && detail.statut === "active" && <ClotureBandeDialog detail={detail} />}
+            {!isReadOnly && detail.statut === "terminee" && <ClotureBandeDialog detail={detail} isReopen />}
+          </div>
+      </div>
+
+      {!isReadOnly && detail.statut === "active" && (
+        <JournalDuJour
+          bande={{ id: detail.id, nom: detail.nom, dateDeDepart: detail.dateDeDepart, statut: detail.statut }}
+          open={journalOpen}
+          onOpenChange={setJournalOpen}
+          onSuccess={() => {
+            queryClient.invalidateQueries({ queryKey: getGetBandeQueryKey(detail.id) });
+            queryClient.invalidateQueries({ queryKey: getGetBandeMortaliteQueryKey(detail.id) });
+            queryClient.invalidateQueries({ queryKey: getGetBandeConsommationQueryKey(detail.id) });
+            queryClient.invalidateQueries({ queryKey: ["consommation-eau", detail.id] });
+            queryClient.invalidateQueries({ queryKey: ["observations", detail.id] });
+          }}
+        />
+      )}
 
       <Dialog open={isDialogOpen} onOpenChange={(open) => { setIsDialogOpen(open); if (!open) resetForms(); }}>
         <DialogContent>
@@ -2193,14 +2270,7 @@ export default function BandeDetailView() {
                     </FormItem>
                   );
                 }} />
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField control={depenseForm.control} name="quantite" render={({ field }) => (
-                    <FormItem><FormLabel>Quantité</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>
-                  )} />
-                  <FormField control={depenseForm.control} name="prixUnitaire" render={({ field }) => (
-                    <FormItem><FormLabel>Prix U. (FCFA)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>
-                  )} />
-                </div>
+                <ChampsQuantitePrix form={depenseForm} />
                 {/* BLOC 3 — alerte "devrait être un actif" */}
                 {(() => {
                   const designation = depenseForm.watch("designation");
@@ -2271,82 +2341,29 @@ export default function BandeDetailView() {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         {/* BLOC A5 — Sheet mobile : navigation par drawer pour les écrans étroits */}
         <MobileTabsSheet activeTab={activeTab} onChange={setActiveTab} />
-        <TabsList className="hidden md:flex flex-wrap items-center w-full bg-muted/50 p-1 mb-6 h-auto gap-1">
+        {/* Trois familles d'onglets : la vue d'ensemble, le suivi de l'élevage, l'argent. */}
+        <TabsList className="hidden md:flex flex-wrap items-end justify-start w-full h-auto bg-transparent p-0 mb-6 gap-x-5 gap-y-2 rounded-none border-b border-border">
           {ONGLETS_BANDE.map((tab, i) => {
             const Icon = tab.icon;
+            const debut = i === 0 || debutDeGroupe(i);
             return (
               <Fragment key={tab.value}>
-                {debutDeGroupe(i) && <span aria-hidden="true" className="mx-1 h-5 w-px bg-border" />}
-                <TabsTrigger value={tab.value} className="flex gap-1 text-xs sm:text-sm"><Icon className="h-4 w-4" /><span>{tab.label}</span></TabsTrigger>
+                {debut && tab.groupe && (
+                  <span aria-hidden="true" className="self-center pl-2 text-[11px] font-medium text-muted-foreground border-l border-border h-4 flex items-center">{tab.groupe}</span>
+                )}
+                <TabsTrigger
+                  value={tab.value}
+                  className="relative -mb-px h-9 rounded-none border-b-2 border-transparent bg-transparent px-0 gap-1.5 text-sm text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none hover:text-foreground"
+                >
+                  <Icon className="h-4 w-4 hidden xl:block" aria-hidden="true" /><span>{tab.label}</span>
+                </TabsTrigger>
               </Fragment>
             );
           })}
         </TabsList>
 
         <TabsContent value="resume" className="space-y-6">
-          <div className="flex justify-end gap-2 flex-wrap">
-            {!isReadOnly && <ScanFiche
-              bandeId={detail.id}
-              bandeStartDate={detail.dateDeDepart}
-              onDataSaved={() => {
-                queryClient.invalidateQueries({ queryKey: getGetBandeMortaliteQueryKey(detail.id) });
-                queryClient.invalidateQueries({ queryKey: getGetBandeConsommationQueryKey(detail.id) });
-                queryClient.invalidateQueries({ queryKey: getGetBandePeseesQueryKey(detail.id) });
-                queryClient.invalidateQueries({ queryKey: getGetBandeQueryKey(detail.id) });
-                queryClient.invalidateQueries({ queryKey: ["consommation-eau", detail.id] });
-                queryClient.invalidateQueries({ queryKey: ["traitements", detail.id] });
-                queryClient.invalidateQueries({ queryKey: ["observations", detail.id] });
-              }}
-            />}
-            <Button variant="outline" size="sm" className="gap-2" onClick={() => exportBandePDF(detail, depenses || [], ventes || [], chargesFixes, mortaliteItems, peseesItems, consResp)}>
-              <Download className="h-4 w-4" /> PDF
-            </Button>
-            <Button variant="outline" size="sm" className="gap-2" onClick={() => generateRapportBande(
-              detail,
-              depenses || [],
-              ventes || [],
-              chargesFixes,
-              mortaliteItems,
-              peseesItems,
-              consResp,
-              (eauData as any) || [],
-              (traitementsData as any) || [],
-              (vaccinationsData as any) || [],
-            )}>
-              <FileText className="h-4 w-4" /> Rapport PDF
-            </Button>
-            <Button variant="outline" size="sm" className="gap-2" onClick={() => exportBandeExcel(detail, depenses || [], ventes || [], chargesFixes)}>
-              <Download className="h-4 w-4" /> Excel
-            </Button>
-            {!isReadOnly && detail.statut === "active" && <ClotureBandeDialog detail={detail} />}
-            {!isReadOnly && detail.statut === "terminee" && <ClotureBandeDialog detail={detail} isReopen />}
-            {!isReadOnly && detail.statut === "active" && (
-              <Button
-                size="sm"
-                className="gap-2"
-                onClick={() => setJournalOpen(true)}
-                data-testid="button-saisir-journee"
-              >
-                <ClipboardList className="h-4 w-4" aria-hidden="true" />
-                Saisir la journée
-              </Button>
-            )}
-          </div>
-          {!isReadOnly && detail.statut === "active" && (
-            <JournalDuJour
-              bande={{ id: detail.id, nom: detail.nom, dateDeDepart: detail.dateDeDepart, statut: detail.statut }}
-              open={journalOpen}
-              onOpenChange={setJournalOpen}
-              onSuccess={() => {
-                queryClient.invalidateQueries({ queryKey: getGetBandeQueryKey(detail.id) });
-                queryClient.invalidateQueries({ queryKey: getGetBandeMortaliteQueryKey(detail.id) });
-                queryClient.invalidateQueries({ queryKey: getGetBandeConsommationQueryKey(detail.id) });
-                queryClient.invalidateQueries({ queryKey: ["consommation-eau", detail.id] });
-                queryClient.invalidateQueries({ queryKey: ["observations", detail.id] });
-              }}
-            />
-          )}
-
+          
           {(() => {
             const totalVendus = (detail as any).totalVendus ?? 0;
             const dernierePesee = peseesItems.length > 0 ? peseesItems[peseesItems.length - 1] as any : null;
@@ -2453,7 +2470,7 @@ export default function BandeDetailView() {
                       <ResponsiveContainer width="100%" height={280}>
                         <PieChart>
                           <Pie data={pieData} cx="50%" cy="50%" innerRadius={60} outerRadius={110} dataKey="value" paddingAngle={2} label={false} labelLine={false}>
-                            {pieData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} stroke="white" strokeWidth={2} />)}
+                            {pieData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} stroke="hsl(var(--card))" strokeWidth={2} />)}
                           </Pie>
                           <Tooltip formatter={(v: number) => formatFCFA(v)} />
                         </PieChart>
@@ -2483,7 +2500,7 @@ export default function BandeDetailView() {
         <TabsContent value="depenses">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xl">Dépenses de Production</CardTitle>
+              <CardTitle className="text-base font-semibold">Dépenses de Production</CardTitle>
               {!isReadOnly && <Button size="sm" className="gap-2" onClick={() => { resetForms(); setDialogType("depense"); setIsDialogOpen(true); }}><Plus className="w-4 h-4" /> Ajouter</Button>}
             </CardHeader>
             <CardContent className="p-0">
@@ -2503,8 +2520,22 @@ export default function BandeDetailView() {
         <TabsContent value="ventes" className="space-y-6">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xl">Ventes de Poulets</CardTitle>
-              {!isReadOnly && <Button size="sm" className="gap-2" onClick={() => { resetForms(); setDialogType("vente"); setIsDialogOpen(true); }}><Plus className="w-4 h-4" /> Vendre</Button>}
+              <CardTitle className="text-base font-semibold">Ventes de poulets</CardTitle>
+              {!isReadOnly && (
+                <div className="flex gap-2">
+                  {detail.statut === "active" && (
+                    <ScanVentes
+                      bandeId={detail.id}
+                      sujetsRestants={detail.sujetsRestants}
+                      onImported={() => {
+                        queryClient.invalidateQueries({ queryKey: getListBandeVentesQueryKey(detail.id) });
+                        queryClient.invalidateQueries({ queryKey: getGetBandeQueryKey(detail.id) });
+                      }}
+                    />
+                  )}
+                  <Button size="sm" className="gap-2" onClick={() => { resetForms(); setDialogType("vente"); setIsDialogOpen(true); }}><Plus className="w-4 h-4" /> Vendre</Button>
+                </div>
+              )}
             </CardHeader>
             <CardContent className="p-0">
               <VentesGroupedTable
@@ -2518,7 +2549,7 @@ export default function BandeDetailView() {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xl">Frais de Vente</CardTitle>
+              <CardTitle className="text-base font-semibold">Frais de vente</CardTitle>
               {!isReadOnly && <Button size="sm" variant="outline" className="gap-2" onClick={() => { resetForms(); setDialogType("depenseVente"); setIsDialogOpen(true); }}><Plus className="w-4 h-4" /> Ajouter frais</Button>}
             </CardHeader>
             <CardContent>
@@ -2555,7 +2586,7 @@ export default function BandeDetailView() {
           {mortaliteItems.length > 0 && (
             <>
               <Card>
-                <CardHeader><CardTitle className="text-xl">Courbe de mortalité</CardTitle></CardHeader>
+                <CardHeader><CardTitle className="text-base font-semibold">Courbe de mortalité</CardTitle></CardHeader>
                 <CardContent>
                   <Graphique resume={[resumeSerie("Décès par jour", mortaliteItems.map((m: any) => ({ x: `J${m.ageJours}`, y: m.decesJour }))), resumeSerie("Taux de mortalité cumulé", mortaliteItems.map((m: any) => ({ x: `J${m.ageJours}`, y: m.tauxMortalite })), (v) => `${v.toLocaleString("fr-FR")} %`)].join(" ")}>
                     <ResponsiveContainer width="100%" height={250}>
@@ -2576,7 +2607,7 @@ export default function BandeDetailView() {
 
               {mortaliteParPhase.length > 0 && (
                 <Card>
-                  <CardHeader><CardTitle className="text-xl">Analyse par phase</CardTitle></CardHeader>
+                  <CardHeader><CardTitle className="text-base font-semibold">Analyse par phase</CardTitle></CardHeader>
                   <CardContent>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                       {mortaliteParPhase.map(phase => {
@@ -2666,7 +2697,7 @@ export default function BandeDetailView() {
         <TabsContent value="pesees" className="space-y-6">
           {(peseesItems.length > 0 || refPoids.length > 0) && (
             <Card>
-              <CardHeader><CardTitle className="text-xl">Courbe de croissance (vs référence COBB 500)</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-base font-semibold">Courbe de croissance (vs référence COBB 500)</CardTitle></CardHeader>
               <CardContent>
                 <Graphique resume={[resumeSerie("Poids moyen réel", peseesItems.map((p: any) => ({ x: `J${p.ageJours}`, y: p.poidsMoyenG })), (v) => `${v.toLocaleString("fr-FR")} g`), resumeSerie("Référence COBB 500", refPoids.map((r) => ({ x: `J${r.ageJours}`, y: r.poidsG })), (v) => `${v.toLocaleString("fr-FR")} g`)].join(" ")}>
                   <ResponsiveContainer width="100%" height={300}>
@@ -2937,7 +2968,7 @@ export default function BandeDetailView() {
         <TabsContent value="eau" className="space-y-6">
           {eauItems.length > 0 && (
             <Card>
-              <CardHeader><CardTitle className="text-xl">Courbe de consommation d'eau</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-base font-semibold">Courbe de consommation d'eau</CardTitle></CardHeader>
               <CardContent>
                 <Graphique resume={resumeSerie("Eau consommée par jour", eauItems.map((e: any) => ({ x: `J${e.ageJours}`, y: e.quantiteLitres })), (v) => `${v.toLocaleString("fr-FR")} litres`)}>
                   <ResponsiveContainer width="100%" height={250}>

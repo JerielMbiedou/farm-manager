@@ -25,6 +25,7 @@ import { matchesText, downloadCSV, safeFilenameSlug } from "@/lib/csv";
 import { X } from "lucide-react";
 import { GroupToggle } from "@/components/group-toggle";
 import { useLocation } from "wouter";
+import { ChampsQuantitePrix } from "@/components/champs-quantite-prix";
 
 const API = "/api";
 
@@ -217,14 +218,7 @@ function DepenseFormDialog({ chantierId, depense, lots, defaultLotId, onSuccess,
                 <FormMessage />
               </FormItem>
             )} />
-            <div className="grid grid-cols-2 gap-3">
-              <FormField control={form.control} name="quantite" render={({ field }) => (
-                <FormItem><FormLabel>Quantité</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>
-              )} />
-              <FormField control={form.control} name="prixUnitaire" render={({ field }) => (
-                <FormItem><FormLabel>Prix unitaire</FormLabel><FormControl><Input type="number" step="1" {...field} /></FormControl><FormMessage /></FormItem>
-              )} />
-            </div>
+            <ChampsQuantitePrix form={form} />
             <div className="grid grid-cols-2 gap-3">
               <FormField control={form.control} name="categorie" render={({ field }) => (
                 <FormItem><FormLabel>Catégorie</FormLabel>

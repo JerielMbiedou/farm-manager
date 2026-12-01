@@ -80,47 +80,46 @@
   --elevate-1: rgba(0,0,0, .03);
   --elevate-2: rgba(0,0,0, .08);
 
-  /* Palette alignée sur les couleurs système d'Apple : fond groupé gris
-     (systemGroupedBackground #F2F2F7), cartes blanches, libellés #1D1D1F et
-     #636366, séparateurs #D1D1D6. Une seule couleur d'accent, le vert de la
-     ferme (#1E7B34, 5,33:1 sous du texte blanc), réservée aux actions
-     principales, à la sélection et aux statuts. */
-  --background: 240 24% 96%;
-  --foreground: 240 3% 12%;
-  --border: 240 6% 85%;
+  /* Neutres chauds, côté papier de cahier plutôt que blanc d'écran : fond
+     sable clair, cartes crème, libellés brun-gris. Une seule couleur
+     d'accent, le vert de la ferme (#1E7B34, 5,33:1 sous du texte blanc),
+     réservée aux actions principales, à la sélection et aux statuts. */
+  --background: 40 14% 92%;
+  --foreground: 30 8% 12%;
+  --border: 38 9% 83%;
   --input: 240 2% 55%; /* bord des champs #8A8A8E : 3,44:1 sur les cartes */
   --ring: 134 61% 30%;
 
-  --card: 0 0% 100%;
-  --card-foreground: 240 3% 12%;
-  --card-border: 240 6% 90%;
+  --card: 40 30% 98.5%;
+  --card-foreground: 30 8% 12%;
+  --card-border: 38 12% 86%;
 
-  --sidebar: 0 0% 100%;
-  --sidebar-foreground: 240 3% 12%;
-  --sidebar-border: 240 6% 85%;
+  --sidebar: 40 16% 95%;
+  --sidebar-foreground: 30 8% 12%;
+  --sidebar-border: 38 10% 85%;
   --sidebar-primary: 134 61% 30%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 240 11% 94%;
-  --sidebar-accent-foreground: 240 3% 12%;
+  --sidebar-accent: 38 14% 88%;
+  --sidebar-accent-foreground: 30 8% 12%;
   --sidebar-ring: 134 61% 30%;
 
-  --popover: 0 0% 100%;
-  --popover-foreground: 240 3% 12%;
-  --popover-border: 240 6% 90%;
+  --popover: 40 30% 98.5%;
+  --popover-foreground: 30 8% 12%;
+  --popover-border: 38 12% 86%;
 
   --primary: 134 61% 30%;
   --primary-foreground: 0 0% 100%;
 
   /* Bouton « gris » d'Apple : remplissage neutre, texte en couleur de libellé. */
-  --secondary: 240 6% 93%;
-  --secondary-foreground: 240 3% 12%;
+  --secondary: 38 14% 89%;
+  --secondary-foreground: 30 8% 12%;
 
-  --muted: 240 6% 93%;
-  --muted-foreground: 240 1% 39%; /* #636366 : 4,77:1 sur muted, 5,37:1 sur le fond */
+  --muted: 38 14% 89%;
+  --muted-foreground: 30 5% 36%; /* #615C57 : 5,3:1 sur le fond, 4,9:1 sur muted */
 
   /* Surbrillance (options de liste, menus) : gris système, 14:1. */
-  --accent: 240 11% 91%;
-  --accent-foreground: 240 3% 12%;
+  --accent: 38 14% 87%;
+  --accent-foreground: 30 8% 12%;
 
   --destructive: 354 100% 42%; /* #D70015, rouge système à contraste renforcé : 5,38:1 */
   --destructive-foreground: 0 0% 100%;
